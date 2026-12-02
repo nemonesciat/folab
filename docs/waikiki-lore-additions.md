@@ -185,7 +185,8 @@ so she stands **half-buried and upright**, entered at ground level through a cut
 - **Outsiders are barbarians [decided]**, after the classical Hua–Yi distinction (华夷之辨): the civilized inside the
   order, everyone outside is *Yi*. Waikiki's king is a barbarian chieftain playing at kingship.
 - **The Koʻolau is their Great Wall [agreed].** Waikiki has a literal wall; the Huáng have a mountain range. Their
-  isolation is a sacred duty, not fear. Trade at the gate is spoken of as barbarians bringing tribute, even though the
+  isolation is a sacred duty, not fear (superseded in part, 25 Nov: they open to you; the elders still speak of the
+  mountain this way). Trade at the gate is spoken of as barbarians bringing tribute, even though the
   Huáng are the ones paying the pirates.
 
 **Their own people and the trade:**
@@ -194,6 +195,8 @@ so she stands **half-buried and upright**, entered at ground level through a cut
   In truth exiles are walked to the gate at night and handed to pirate buyers. Only the Captain's house and a few
   officers know.
 - **Outsiders who trespass [proposed]** are seized and sold: a barbarian has no place in the order, so it isn't a crime.
+- [proposal, 25 Nov] These fit the landowners' questline: it's the landowners who do the selling, and the palace has
+  looked away until now.
 - **Pirates are not sold [proposed]:** the food tribute keeps the peace.
 - **The cliff trail [proposed]:** Kaʻau Crater lies near the Koʻolau crest above sheer windward cliffs. A hidden trail up
   those cliffs to the crater's rim is the Vault's back door, unknown to the pirates. The Huáng traded there directly in
@@ -222,7 +225,8 @@ station the most dangerous person in Waimānalo; perhaps playing the old songs i
 **The Castaway and the Huáng [decided: hard to make headway; details proposed]:**
 - The Qing had words for it: *shengfan*, "raw" barbarians, and *shufan*, "cooked" ones. Raw: turned away at the
   passes, shot if you push. Cooked: let into the gate market, given the border work no Huáng wants, spoken to in a few
-  words of English. Nothing higher: you can't join, marry in, or hold office.
+  words of English. Nothing higher: you can't join, marry in, or hold office (whether the questline lifts this ceiling is the user's
+  to decide).
 - **An Asian character [decided: easier first contact]:** New Vegas offers Asian at character creation and dialogue can
   test race (GetIsRace). **[proposed]** Make it double-edged: guards hesitate (a returning exile's child? a lost
   line?), but once it's plain you don't speak the language or know the rites, some treat you with more contempt, a
@@ -234,22 +238,34 @@ station the most dangerous person in Waimānalo; perhaps playing the old songs i
 
 ## The Vault
 
-**The experiment [agreed]:** whether the rich will eat the poor. As far as could be found, no canon Vault was built
-around cannibalism (nearest: Vault 11's yearly sacrifice, Vault 75's harvesting, the TV show's Vault 32 and its
-mouse-utopia story). **[proposed]** details:
-- Internal name **"A Modest Proposal"**, after Swift's 1729 satire suggesting the poor sell their children as food for
-  the rich.
-- The rich brought servants, staff and security who outnumbered them several to one. The food systems were built to
-  fail after a few decades. The plans include a "protein reclamation" plant, cold storage far too large, a medical wing
-  built like a butcher's.
-- They did it slowly, with paperwork: ration "lotteries" that never picked the founding families, medical "transfers",
-  a language invented so nobody had to say it. It became normal, then sacred. The founders are an aristocracy: the ones
-  who are never eaten.
-- When the servants ran out, the Vault turned outward and began buying from the pirates. Waikiki's tribute, the
-  Huáng's exiles, and perhaps the Castaway all end at the same table.
+**The experiment [decided, 25 Nov 2026; replaces the cannibalism of earlier drafts]:** the reactor's sacrifice. The
+user's words: "rather than cannibalism, the experiment of the vault was that the vault would threaten to
+catastrophically fail if they didn't sacrifice a person periodically. First this began with servants, then unfavored
+vault dwellers were sacrificed, and eventually over time the vault opened the doors to find people outside. They believe
+in old volcano gods or something after having to sacrifice people for so long, it was ultimately part of the vault
+experiment all along. The vault's reactor could demand human sacrifice and it became a ritual for them. They trade
+charged power or other supplies for a steady stream of sacrifices that keep the reactor happy. Now, with a very high
+science level, the castaway could potentially fix the vault and make it stop its experimental programming."
+
+So:
+- **The reactor demands a person now and then**, or it threatens to fail catastrophically. Vault-Tec programmed it so:
+  the demand is the experiment.
+- **Who went:** servants first, then the unfavoured among the Vault's own, then people from outside.
+- **A faith grew round it:** old volcano gods, after so long feeding the reactor; a ritual by now.
+- **The Vault pays** in charged power and other supplies for a steady stream of people: the trade chain below it
+  (valleys -> the Kahuna -> pirates -> Pālolo -> the Vault) and its buyers' lure at Nuʻuanu stand as before.
+- **It can be ended:** with a very high Science, the Castaway can fix the reactor and stop its programming.
+- **Its people are not inherently bloodthirsty [decided, 25 Nov]:** people caught in Vault-Tec's experiment, with a
+  questline and things to do of their own (its shape to be proposed).
+- Canon nearest: Vault 11, whose computer demanded a yearly sacrifice and whose people never learned it was a test.
+  Waikiki's differs: a reactor that threatens to fail, a faith, and a trade that reaches the whole island.
+
+**[proposed]** details, nothing more decided:
+- The faith's look is the Vault's own making, never taken from real Hawaiian worship: a goddess of the reactor's fire in
+  lava colours, offerings, red light; the reactor's terminal speaks as the god's voice.
+- The chosen are held in a cell near the reactor before the offering.
 - Who knows: the pirate captains who deliver, maybe; the Huáng elders by their trail; the kālaimoku, if he's ever been
   curious.
-- Check the Vault's number against the canon list before choosing one.
 
 ## The hills and valleys: vassal enclaves
 

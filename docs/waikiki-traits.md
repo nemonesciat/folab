@@ -5,7 +5,8 @@ with drawbacks, maybe a couple with extreme such modifiers, make them theme appr
 below was approved whole the same evening ("I like those, let's see about adding them in").
 
 Build: PERK records of the mod's own with the trait flag (playable, trait), the vanilla traits overridden as not
-playable except Wild Wasteland (kept: players expect it; the user can drop it). The player picks two, as the game.
+playable, Wild Wasteland too (the user, 26 Nov: remove it; "maybe it can be repurposed to an island themed type. but
+we're not ready for it yet"). The player picks two, as the game.
 Plain stat and skill bonuses are ability effects (safe in nv-rs). Effects through perk entry points (prices, damage,
 healing) are marked EP: nv-rs has not been seen running an entry point yet (the Market Day console test settles it);
 build them anyway, say so in the hand-over. Script ones (S) hang off quests that already run.

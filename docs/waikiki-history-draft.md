@@ -64,9 +64,11 @@ only what you pick goes into `waikiki-story-plan.md`.
   **the enemy who just burned Honolulu**: America was at war with China.
 - The first winter is a war for the windward farms. The newcomers are organised and armed, and they win. Some locals
   are driven out over the mountain or killed; a few are taken in and forgotten.
-- **Why they stay closed:** they came through that winter believing the barbarians would come back for revenge. Each
-  generation teaches the next the same, and the mountain makes it easy. They're closed because of what they did, and
-  because of what they fear.
+- **Why they were closed [the old fear, kept]:** they came through that winter believing the barbarians would come back
+  for revenge. Each generation taught the next the same, and the mountain made it easy.
+- **Why it's changing [decided, 25 Nov 2026]:** they open to outsiders now. [proposal] Two centuries on, the danger is
+  inside the realm: the plantation houses grew rich selling people through the pirates, and the government grew weak
+  beside them. It needs hands it doesn't owe to the landowners, and a barbarian owes nobody.
 
 ### The boats (2100–2150)
 - The fishermen of the Ala Wai and Hawaiʻi Kai harbours have the only steady food from the sea, and the only way to

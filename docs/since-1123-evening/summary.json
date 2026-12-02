@@ -1,0 +1,43 @@
+{
+ "mnam_old": [
+  1024,
+  1024,
+  -38,
+  44,
+  47,
+  -41
+ ],
+ "mnam_new": [
+  1024,
+  1024,
+  -46,
+  80,
+  55,
+  -21
+ ],
+ "markers_old": 92,
+ "markers_new": 102,
+ "new_markers": [
+  "H-3 Checkpoint",
+  "Likelike Checkpoint",
+  "Pali Checkpoint",
+  "The Great Hive",
+  "Vespid Nest",
+  "Vespid Nest",
+  "Vespid Nest",
+  "Vespid Nest",
+  "Vespid Nest",
+  "Vespid Nest"
+ ],
+ "gone_markers": [],
+ "people_old": 1590,
+ "people_new": 1712,
+ "groups_now": {
+  "Huáng": 35,
+  "Kahuna's court & Waikiki": 236,
+  "Pirates": 314,
+  "Settlers & Kuliouou": 12,
+  "Vespids": 30,
+  "New island animals": 141
+ }
+}

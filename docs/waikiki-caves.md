@@ -47,6 +47,62 @@ cave kit: a long run of tunnel pieces (straight and gently turning), a cavern or
 CaveHallSmallDoorSky pieces where light comes down. Most of that is what the planner already does with corridors;
 the caverns need step 2 above. Where on the island, and what's in it, isn't decided: a question for the user.
 
+## A sea cave and the Pali Tunnels (26 Nov 2026)
+
+The user's yes (through the Workshop) to two more kinds: sea caves along the cliffs, reached at the waterline, and the old
+highway tunnels under the Ko'olau.
+
+- **Makapu'u Sea Cave** (`seacave.py`, step `seacave_into_waikiki.py` in the Workshop's notes; pictures
+  `docs/waikiki-seacave-*.png`). Where: `seacave.shore_cliffs` looks for shore points with the land 300 over the sea 500
+  behind and the sea 60 deep 400 in front; the tallest plain one is north of Makapu'u point (the cliff 1,700 over the sea
+  in 500). Inside: two fills of the cave kit, the flooded gallery at z 0 with the kit's cave mouth fixed at its far end
+  (it seldom came by chance), the game's `CaveHallRamped01` between two `CaveHall1Way02`, joined as the game joins them
+  (kit.seen: the low hall at the ramp's -y, the high one 256 up at its +y), the dry gallery at 256. The cell's own water
+  (`kocave.wet_cell`, NVCleanWater) `WADE` 64 over the flooded floor; navbuild now reads a mod place's own water, so
+  the triangles under it are water. Outside: rockdoor's frame at the cliff's foot, its sill 16 over the sea, and a shelf
+  raised under the water in front (rockdoor's notch leaves the sea floor alone) so you wade up to it. Diamond Head's sea
+  side under the lighthouse is the step's second place (`lighthouse`), not yet rehearsed.
+- **The Pali Tunnels** (`tunnelset.py` pieces, `tunnelplace.py` layout, step `tunnel_into_waikiki.py`; pictures
+  `docs/waikiki-tunnel-*.png`). The game has no road tunnel inside (Lonesome Road's is canyon and overpass pieces), so
+  the bores are FOLab's own closed pieces; a tunnel's end is closed by what stands across it: a bulkhead with a service
+  door, or a collapse (a plug of broken concrete to over the crown, slabs heaped against it). Walked with everything in
+  from the leeward door round the collapse to the windward one before anything is applied.
+
+## The Ridge Bunker: the second cave (26 Nov 2026)
+
+The user (through the Workshop, away for Thanksgiving, no questions): "another type of cave", something to climb the
+mountains for, in a quiet area. Of the two kinds offered, the cavern on the CaveEpic kit needs a planner on a second grid
+(still to do, below); the Army bunker could be made solid and walkable now.
+
+- **What:** a pre-war Army storage bunker cut into a ridge of the north-west uplands (between Alewa Fort and the Likelike and
+  H-3 checkpoints: wild ground, quiet on waikiki-density-1126.png), laid with the game's concrete service-tunnel kit
+  (`dungeons\utility`; this kit has no stairs FOLab can use, so it is one level). Rooms: guard post, main gallery, two
+  ammunition stores, supply store, barracks, mess, command post, generator room (`armybunker.ROOMS`), dressed from the
+  game's own tunnels with this story's scenes (`SCENES`: ammunition stacks, bunks, the command desk), a wrecked room or two,
+  locks by how far in (`kitlife._depth` on one level: distance from the way in).
+- **Its terminal** on the command post's desk: the duty log of 22-27 Oct 2077, the decided times only (see
+  waikiki-decisions.md). Average lock.
+- **Creatures:** two mole rats at rest in the far rooms; none by the door.
+- **Outside:** rockdoor's mine door on a plain face high on a ridge (the spot with the most climb from the valley below, at
+  least `QUIET_FROM_MARKERS` from every map marker, few things near), a path up, a military marker shown once found.
+- Its own step: `bunker_into_waikiki.py` in the Workshop's notes (dry / rehearse / real).
+
+## Pele's Pipe: the first cave, decided (22 Nov 2026)
+
+The user's answers: a lava tube hideout called **Pele's Pipe**, its mouth on the Radar Dome's ridge as built. Whoever hid
+there is long gone: their old camp and belongings, some loot, maybe a few creatures, no notes (the user, 22 Nov: "the camp speaks for itself"; at first a note or two, no names or lore beyond
+"someone hid here long ago"; the notes' words come from the user, so none are in yet). A map marker that shows once found.
+
+- **Inside** (`kocave.furnish`): the old camp in the square furthest from the mouth (a cold fire pit, two bedrolls, a crate, a
+  lunchbox, cans: `CAMP`); the game's own loot containers with their levelled contents in the next furthest squares (a duffle
+  bag, a footlocker, an ammo box, a suitcase: `LOOT`); three of the island's mole rats along the way in (`CREATURES`, as
+  Waikiki's yards have them). Everything stood on the floor the walk found there, then walked again with all of it in.
+- **The place:** EDID FOLabPelesPipe, named Pele's Pipe, its cell copied from one of the game's caves for its light and sound.
+- **Outside:** as built (rockdoor), a cave map marker (type 5) named Pele's Pipe a step in front of the mouth, flags 2: it
+  shows once found.
+- Its own step: `D:\FOLab-vault2\pele_into_waikiki.py` (rehearse / real), one Undo "Pele's Pipe". Pictures:
+  `waikiki-pele-inside.png` (the plan with the camp, loot and mole rats), `waikiki-cave-mouth.png`.
+
 ## The first cave: in the Ko'olau ridges (22 Nov 2026)
 
 The user: "the first cave goes in the Ko'olau ridges". Made on a copy of Waikiki, not in it (`app/kocave.py`,

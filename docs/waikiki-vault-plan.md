@@ -12,19 +12,28 @@ Waikiki.json or any game folder. The outside (the crater, the ledge path, the do
 - **Its workshops keep the Pip-Boys working:** made for its people, kept going 200 years; nowhere below can make or mend one.
 - **It recharges power cells** and pays the pirates in them, and in **medicine and guns**.
 - **The founding families are an aristocracy;** the pirate captains are its own, sent out or let go.
-- **Its young grow up in comfort** and are told what their people eat only when they come of age.
-- **Its people eat the people it buys.** The least useful go up the mountain and disappear, and so do the ones it wants
-  most for itself. Some of them are going mad (kuru or something like it).
+- **Its young grow up in comfort** and are told what the reactor asks of their people only when they come of age.
+- **The reactor's sacrifice [the user, 25 Nov 2026, replacing the cannibalism]:** "the vault would threaten to
+  catastrophically fail if they didn't sacrifice a person periodically. First this began with servants, then unfavored
+  vault dwellers were sacrificed, and eventually over time the vault opened the doors to find people outside. They
+  believe in old volcano gods or something after having to sacrifice people for so long, it was ultimately part of the
+  vault experiment all along. The vault's reactor could demand human sacrifice and it became a ritual for them. They
+  trade charged power or other supplies for a steady stream of sacrifices that keep the reactor happy. Now, with a very
+  high science level, the castaway could potentially fix the vault and make it stop its experimental programming."
+  The least useful go up the mountain and disappear, and so do the ones it wants most for itself. Some of its people
+  are going mad, from the way they live.
+- **Its people are not inherently bloodthirsty** (the user, 25 Nov): people caught in Vault-Tec's experiment, with a
+  questline and things to do of their own.
 - The door is high in the crater's north wall, reached by the ledge path in full view.
 
 **The user's answers, 22 Nov 2026 (~09:00, docs/waikiki-decisions.md):**
 - **Ruled by a council of the founding families.** The council chamber (the game's overseer's office, set whole), locked on
   the Council Key, which lies on something to search in another room.
-- **The eating shown plainly:** the kitchens (range, butchery, scullery) and the cold store (fridges, a freezer, chains) are
-  built; meat on the cutting boards and the feast hall's plates.
+- ~~The eating shown plainly~~ (replaced 25 Nov by the reactor's sacrifice): the kitchens are an ordinary kitchen now,
+  and the cold store a holding cell for the chosen (both kept as rooms, so the layout stands).
 - **Lit and clean:** nothing wrecked, no rubble, nothing whose name says it's dirty, broken or bloody from the game's rooms
   (kitdress `DIRTY_WORDS`), no failing or red lights, and lit as the best lit of the game's rooms. The blood is only in what
-  the kitchens and cold store are for.
+  the offering hall is for.
 - **The way in is the gear door and a back door off the settlers' cliff trail.** A back door room of its own inside; outside,
   a mine door in the windward face under the crest (rockdoor.py), north of where Ka'au's climb meets the Crest Trail, a path
   down to it. The cliff trail itself (down to Waimānalo) isn't built yet: the door is where it would come up. Unlocked.
@@ -32,10 +41,9 @@ Waikiki.json or any game folder. The outside (the crater, the ledge path, the do
 
 ## What's only proposed (waikiki-lore-additions.md, not decided)
 
-- Internal name "A Modest Proposal".
-- Servants and staff who outnumbered the rich and were eaten first (that servants remain is decided); ration "lotteries".
-- Food systems built to fail; a "protein reclamation" plant; cold storage far too large (the cold store is decided); a
-  medical wing built like a butcher's.
+- The faith's look, the Vault's own making and nothing taken from real Hawaiian worship: a goddess of the reactor's fire
+  in lava colours, offerings, red light; the reactor's terminal speaking as the god's voice.
+- The chosen held in a cell near the reactor (the old cold store) before the offering.
 
 ## The layout
 
@@ -49,9 +57,10 @@ then this place's own scenes and things to search). Each room keeps its own name
 | The atrium | two storeys, balconies | the vault's heart | the kit's, not the story's |
 | Founders' suites (3 + 1 for every 2 of the size) | quarters | the families' comfort: queen beds, paintings, candlesticks, rugs | yes (comfort, the families) |
 | The schoolroom | classroom | the young, raised in comfort and kept from the truth | yes |
-| The feast hall | mess | a banquet table, wine, candles, meat on the plates: where they eat | yes |
-| The kitchens | mess | a clean range and pot, a butchery table with meat on the board, a hanging chain, a scullery | yes (22 Nov) |
-| The cold store (1, and 1 more for every 5 of the size) | store | fridges, a freezer with meat, chains | yes (22 Nov) |
+| The feast hall | mess | a banquet table, wine, candles: the families' table | yes |
+| The kitchens | mess | an ordinary kitchen: a clean range and pot, a table, a scullery | yes (22 Nov; ordinary since 25 Nov) |
+| The holding cell (was the cold store; 1, and 1 more for every 5 of the size) | store | a bunk, a bucket, a locked door: where the chosen wait | yes (25 Nov, proposed look) |
+| The offering hall | reactor | by the reactor: the volcano-god altar, offerings, lava-red light, the reactor's terminal demanding the next offering, Science-locked logs that show it was the experiment | yes (25 Nov; its look proposed) |
 | Servants' quarters (1, and 1 more for every 4) | quarters | bunks, footlockers | yes (22 Nov) |
 | The back door | entrance | a second way out: the back door off the cliff trail | yes (22 Nov) |
 | The Pip-Boy workshop | workroom | a workbench, spare parts, electronics | yes |
@@ -60,8 +69,6 @@ then this place's own scenes and things to search). Each room keeps its own name
 | The clinic | clinic | operating table, surgical carts, a locked first aid kit, medical cabinet | yes (they pay in medicine) |
 | The council chamber | the game's overseer's office | a council table; locked on the Council Key, left elsewhere in the vault | yes (22 Nov) |
 | The reactor | reactor | the deepest room, at the end of the power wing | yes |
-| The reclamation plant | workroom | a grinder bench, a big pot, blood | proposed only |
-| The holding rooms | store | bedrolls, a bucket | not written down anywhere: where the bought are kept |
 
 The proposed rooms are left out unless `proposed=True`. The vault is kept up (`kept`): no room is left wrecked, and none
 of the ordinary vaults' stories (lived on, taken over, gone quiet) is used.
@@ -110,8 +117,7 @@ Not yet seen in 3D or in the game. `kaauvault.ops(game, kits, size, seed, at, ..
 
 ## Open questions (for the user; nothing below is built in)
 
-Answered 22 Nov 2026: **its number is 50: Vault 50** (the place's name; the crater's gear door now shows 50, below), who rules (a council of the founding families), how plainly the eating is shown (kitchens and
-cold rooms too), lit and clean (yes), the way in (the gear door and a back door off the cliff trail), servants (they
+Answered 22 Nov 2026: **its number is 50: Vault 50** (the place's name; the crater's gear door now shows 50, below), who rules (a council of the founding families), (how plainly the eating was shown: replaced 25 Nov by the reactor's sacrifice), lit and clean (yes), the way in (the gear door and a back door off the cliff trail), servants (they
 remain). Still open:
 
 2. **Who exactly lives there, and where:** the families, their young, the servants, guards? The generator places nobody.
@@ -120,8 +126,40 @@ remain). Still open:
    suggest elite, rich backgrounds (WASP, Jewish, Italian and other affluent families); the council is of these families.
    The story session drafts the names for the user's approval: use those, never names made up here.
 3. **The young companion's family:** does one of the suites belong to them?
-4. **Where the bought people are kept** between the door and the table (the holding rooms, proposed), and the
-   "protein reclamation" plant (proposed): in or out?
+4. ~~Where the bought people are kept~~: the holding cell (25 Nov). The "protein reclamation" plant is gone with the
+   cannibalism.
 5. **The gear door's lock:** it is still locked on a key nobody has; is the front door meant to be shut to the player?
 6. **The back door:** unlocked for now; should it be hidden (no map marker, none now) or locked, and does the cliff trail
    down to Waimānalo come with the settlers' build?
+
+## The reactor's sacrifice in the rooms (25 Nov 2026)
+
+`kaauvault.py`: the kitchens are an ordinary kitchen (no HumanFlesh, no butchery, no chains); the cold store is the holding
+cell; the offering hall stands beside the reactor (the volcano goddess's altar of the Vault's own making, offerings,
+lava-red light) with the reactor's terminal (`terminals.py`): its welcome demands the next offering; its logs, behind a
+very hard lock (Science 100), show the demand was Vault-Tec's programming from the start. The live Vault is changed in
+place by `tools/vault_sacrifice_into_waikiki.py` (rehearsed on a D: copy; the user's decided rooms kept; walked,
+navmeshed, arrivals checked).
+
+## Plan for later [proposed]: its people, and the Science ending
+
+Nothing below is built; each part is for the user to say yes to.
+
+**Its people** (the Vault's people are not inherently bloodthirsty, the user 25 Nov):
+- The council of the founding families (names drafted by the story session, for the user), the faith's keeper who reads
+  the reactor's demands, the families' young, the servants, a few guards, and the chosen in the holding cell.
+- Placed by the rooms already there (the council chamber, the suites, the schoolroom, the servants' quarters, the
+  offering hall, the holding cell), with sandbox packages and the guards' patrols; nobody hostile until you are.
+- Some doubt the faith (a servant who saw a terminal, a young one back from the proving); they are who the questline
+  runs through.
+
+**The Science ending** (the user: "with a very high science level, the castaway could potentially fix the vault and make
+it stop its experimental programming"):
+1. Read the reactor's logs (Science 100, or the overseer's password found in the council chamber) and learn the demand is
+   a program.
+2. Reach the reactor's control (a second terminal in the reactor room, very hard lock) and end the programming: a
+   result script sets a quest stage; the offering hall's terminal stops demanding; the chosen in the holding cell are
+   let go.
+3. What follows (the faith shaken, the trade's buyers out of work, the Vault's power still there) leads into the
+   endings: with the reactor no longer demanding, ending 2 (take the Vault's place) and ending 1 (bring it down) change.
+   How, the user decides.

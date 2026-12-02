@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080" font-family="Segoe UI, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#f4efe4"/>
+<text x="30" y="40" font-size="24" font-weight="700" fill="#1d2a30">Vault 50, redesigned: a cut through it (proposal for the user)</text>
+<text x="30" y="64" font-size="14" fill="#1d2a30">Down the crater wall: the gear door at the top, the great atrium five levels deep, the reactor hall at the bottom. Sand-coloured: FOLab's own shells; grey: the game's vault kit.</text>
+<rect x="20" y="90" width="1460" height="960" fill="#d8cfbf"/>
+<path d="M20 90 L420 90 L470 150 L1480 150 L1480 90" fill="#a8d0e0" stroke="none"/>
+<text x="450" y="120" font-size="13" fill="#1d2a30" text-anchor="start">Kaʻau Crater: the ledge path up the north wall to the gear door</text>
+<rect x="330" y="160" width="230" height="70" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="445" y="195" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2a30">Gear door landing</text>
+<text x="445" y="210" font-size="11" text-anchor="middle" fill="#1d2a30">the intake: receiving desk, gear lockers</text>
+<circle cx="345" cy="175" r="11" fill="#7b3fa0"/>
+<text x="345" y="179" font-size="12" font-weight="700" fill="white" text-anchor="middle">C3</text>
+<rect x="600" y="160" width="360" height="720" fill="#e9d3a8" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="780" y="190" font-size="16" font-weight="700" text-anchor="middle" fill="#1d2a30">THE GREAT ATRIUM</text>
+<text x="780" y="210" font-size="12" text-anchor="middle" fill="#1d2a30">five ring galleries round an open well,</text>
+<text x="780" y="226" font-size="12" text-anchor="middle" fill="#1d2a30">lifts and stairs, a shrine niche on each level</text>
+<line x1="600" y1="250" x2="670" y2="250" stroke="#1d2a30" stroke-width="3"/>
+<line x1="890" y1="250" x2="960" y2="250" stroke="#1d2a30" stroke-width="3"/>
+<rect x="980" y="210" width="480" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="1220" y="241" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">Level 1  the favoured</text>
+<text x="1220" y="256" font-size="10" text-anchor="middle" fill="#1d2a30">Overseer&#x27;s office (on a bridge over the well), Overseer&#x27;s suite, founders&#x27; suites</text>
+<line x1="960" y1="250" x2="980" y2="241" stroke="#1d2a30" stroke-dasharray="4 3"/>
+<rect x="100" y="210" width="220" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="210" y="241" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">Overseer&#x27;s suite</text>
+<text x="210" y="256" font-size="10" text-anchor="middle" fill="#1d2a30">across the well</text>
+<line x1="600" y1="390" x2="670" y2="390" stroke="#1d2a30" stroke-width="3"/>
+<line x1="890" y1="390" x2="960" y2="390" stroke="#1d2a30" stroke-width="3"/>
+<rect x="980" y="350" width="480" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="1220" y="381" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">Level 2  life</text>
+<text x="1220" y="396" font-size="10" text-anchor="middle" fill="#1d2a30">feast hall, schoolroom, clinic, the daily rite at the atrium shrine</text>
+<line x1="960" y1="390" x2="980" y2="381" stroke="#1d2a30" stroke-dasharray="4 3"/>
+<rect x="100" y="350" width="220" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="210" y="381" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">chapel of the core</text>
+<text x="210" y="396" font-size="10" text-anchor="middle" fill="#1d2a30">across the well</text>
+<line x1="600" y1="530" x2="670" y2="530" stroke="#1d2a30" stroke-width="3"/>
+<line x1="890" y1="530" x2="960" y2="530" stroke="#1d2a30" stroke-width="3"/>
+<rect x="980" y="490" width="480" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="1220" y="521" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">Level 3  work and trade</text>
+<text x="1220" y="536" font-size="10" text-anchor="middle" fill="#1d2a30">Pip-Boy workshop, cell charging room (the power trade), armoury, trade office</text>
+<line x1="960" y1="530" x2="980" y2="521" stroke="#1d2a30" stroke-dasharray="4 3"/>
+<rect x="100" y="490" width="220" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="210" y="521" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">engineers&#x27; bench</text>
+<text x="210" y="536" font-size="10" text-anchor="middle" fill="#1d2a30">across the well</text>
+<line x1="600" y1="670" x2="670" y2="670" stroke="#1d2a30" stroke-width="3"/>
+<line x1="890" y1="670" x2="960" y2="670" stroke="#1d2a30" stroke-width="3"/>
+<rect x="980" y="630" width="480" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="1220" y="661" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">Level 4  service</text>
+<text x="1220" y="676" font-size="10" text-anchor="middle" fill="#1d2a30">servants&#x27; quarters, kitchens, laundry, the unfavoured&#x27;s bunks, the lottery board; back door</text>
+<line x1="960" y1="670" x2="980" y2="661" stroke="#1d2a30" stroke-dasharray="4 3"/>
+<rect x="100" y="630" width="220" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="210" y="661" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">back door</text>
+<text x="210" y="676" font-size="10" text-anchor="middle" fill="#1d2a30">across the well</text>
+<line x1="600" y1="810" x2="670" y2="810" stroke="#1d2a30" stroke-width="3"/>
+<line x1="890" y1="810" x2="960" y2="810" stroke="#1d2a30" stroke-width="3"/>
+<rect x="980" y="770" width="480" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="1220" y="801" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">Level 5  the way down</text>
+<text x="1220" y="816" font-size="10" text-anchor="middle" fill="#1d2a30">the holding cell, the procession corridor to the reactor hall</text>
+<line x1="960" y1="810" x2="980" y2="801" stroke="#1d2a30" stroke-dasharray="4 3"/>
+<rect x="100" y="770" width="220" height="62" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="210" y="801" font-size="12" font-weight="600" text-anchor="middle" fill="#1d2a30">guard post, store</text>
+<text x="210" y="816" font-size="10" text-anchor="middle" fill="#1d2a30">across the well</text>
+<rect x="640" y="260" width="280" height="14" fill="#d9542b" stroke="#1d2a30"/>
+<circle cx="630" cy="267" r="11" fill="#7b3fa0"/>
+<text x="630" y="271" font-size="12" font-weight="700" fill="white" text-anchor="middle">B1</text>
+<rect x="420" y="890" width="760" height="150" fill="#e9d3a8" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="800" y="918" font-size="16" font-weight="700" text-anchor="middle" fill="#1d2a30">THE REACTOR HALL</text>
+<text x="800" y="938" font-size="12" text-anchor="middle" fill="#1d2a30">the game's Lucky 38 reactor core (2,040 tall) as its heart; the goddess and the altar on a dais before it;</text>
+<text x="800" y="954" font-size="12" text-anchor="middle" fill="#1d2a30">the offering walk up the core's catwalks; reactor control above, glazed (the engineers)</text>
+<rect x="770" y="960" width="60" height="78" fill="#8a6d4a" stroke="#1d2a30"/>
+<polygon points="690,1038 710,970 730,1038" fill="#d9542b"/>
+<rect x="980" y="960" width="180" height="60" fill="#b9c4c9" stroke="#1d2a30" stroke-width="1.5" rx="3"/>
+<text x="1070" y="990" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2a30">Reactor control</text>
+<text x="1070" y="1005" font-size="11" text-anchor="middle" fill="#1d2a30">archive (Science 100), override</text>
+<circle cx="460" cy="980" r="11" fill="#7b3fa0"/>
+<text x="460" y="984" font-size="12" font-weight="700" fill="white" text-anchor="middle">B2</text>
+<circle cx="114" cy="364" r="11" fill="#7b3fa0"/>
+<text x="114" y="368" font-size="12" font-weight="700" fill="white" text-anchor="middle">B4</text>
+<circle cx="114" cy="504" r="11" fill="#7b3fa0"/>
+<text x="114" y="508" font-size="12" font-weight="700" fill="white" text-anchor="middle">B3</text>
+<circle cx="994" cy="644" r="11" fill="#7b3fa0"/>
+<text x="994" y="648" font-size="12" font-weight="700" fill="white" text-anchor="middle">B5</text>
+<circle cx="994" cy="784" r="11" fill="#7b3fa0"/>
+<text x="994" y="788" font-size="12" font-weight="700" fill="white" text-anchor="middle">C5</text>
+<circle cx="995" cy="975" r="11" fill="#7b3fa0"/>
+<text x="995" y="979" font-size="12" font-weight="700" fill="white" text-anchor="middle">B6</text>
+<line x1="780" y1="810" x2="780" y2="890" stroke="#2b6cb0" stroke-width="3" stroke-dasharray="8 5"/>
+<path d="M445 230 L445 260 L600 260" stroke="#2b6cb0" stroke-width="3" fill="none" stroke-dasharray="8 5"/>
+<text x="30" y="1070" font-size="13" fill="#2b6cb0" text-anchor="start">- - -  the procession: the gear door, round the galleries, down to the holding cell, then the reactor hall</text>
+<circle cx="114" cy="644" r="11" fill="#7b3fa0"/>
+<text x="114" y="648" font-size="12" font-weight="700" fill="white" text-anchor="middle">C6</text>
+</svg>

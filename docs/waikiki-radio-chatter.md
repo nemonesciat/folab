@@ -143,6 +143,35 @@ lore.
 - "Back to the records. Same as always. Wouldn't have it any other way."
 - "Now hush. Here comes the good part."
 
+**The user, 22 Nov 2026:** "those are all good. I like the general outline", but "a few generic ones too that don't
+revolve around the castaway ... fallout themed. world themed. something funny ... the ghouls or the vault or the rest of
+the island. not automatically about the castaway and his deeds every broadcast like its a fan club".
+
+So a break's middle is either earned news (capped, so it wears off) or one of these, always there to be said. Drafts
+for the user's yes; each leans only on what the user's own plan has (the storms, the hills, the sealed vault at
+Ka'au, the Missouri aground, the pirates, the Waimanalo side and its station, the Kahuna, the wall):
+1. "Weather now. There's a storm out past the reef, and it's thinking about us. I'm thinking about it too. One of us
+   is going to blink, and it won't be the bottle."
+2. "A word to anybody heading up into the hills. The folks up there with the peeling faces would like you to know
+   they're not dead, just tired. Bring something to trade, and don't stare. Rude is rude, skin or no skin."
+3. "Public service announcement. If a roach the size of your boot walks into your kitchen, it's not your kitchen
+   anymore. Leave it the good chair. I learned that one the hard way."
+4. "Somebody asked me what's behind that big steel door up at Ka'au. Rich folks, I'd guess, sitting on their money
+   two hundred years, waiting for the world to get nice again. Hope they brought a radio. Hey, rich folks. This
+   one's for you."
+5. "The old battleship's still sitting off the Natatorium, nose in the sand, like me on a Sunday. Two hundred years
+   and she hasn't moved an inch. I find that inspirational."
+6. "To our friends out on the water, the ones with the flags: this is just a little radio station. No gold here.
+   Old records and an older man. Sail on by."
+7. "Medical advice from your host. If you glow in the dark, you're either very healthy or very not. Either way, you
+   save on candles."
+8. "The boys down at the beach say the waves are good today. They say that every day. I've never once seen them wrong."
+9. "Over the mountain, the folks out Waimanalo way have a station of their own. Can't understand a word of it. Still
+   better music than mine. Don't tell them I said that."
+10. "Word from the Royal Hawaiian: the Kahuna says all's well. And when the Kahuna says all's well, friends, all's
+    well. Pour accordingly."
+11. "Nothing new from the wall out west. Nothing ever comes over it, and that's just the way we like it."
+
 **His voice:** three versions are on `D:\FOLab-radio-chatter\listen3.html`, each reading the same break:
 - deep and dark;
 - deep, a little British;
@@ -151,11 +180,78 @@ lore.
 Each is played twice, as made and on the radio (`radiofx.air`: an old valve set's band, hiss and crackle). They are
 made with Chatterbox at a relaxed setting, copying a slow, low reading of a few sentences in his manner.
 
+**Deeper and older** (the user on listen3: "radio atoll sounds much better. but i was thinking a deeper and older
+voice"): `D:\FOLab-radio-chatter\listen4.html`, three versions of the same break.
+- Each is Chatterbox copying an older, lower reference, then played slower as a tape is. That lowers the pitch and the
+  throat together and slows him: M by about 4 semitones, N by 2, O by 4 and slowest.
+- `voicefx.retune` was tried first and didn't hold at these low pitches: the pitch reading is unreliable under ~100 Hz,
+  so the voices came out no lower.
+
+**Chosen, 22 Nov 2026: "M + 1 semitone"** (listen4). The recipe is `radiotalk.HOSTS['atoll']`: Chatterbox copying
+Kokoro's am_santa/am_onyx blend read 4 semitones low at pace 0.8, exaggeration 0.5, cfg 0.15, then taped 2.8 semitones
+lower (`voicegen.speak_host`). It's set on a station by `radiotalk.set_host` and kept in voices.json. One line made through
+FOLab's own path is on listen4 as a check (`try4\host_recipe_check.ogg`). On the radio (`on_air`), the user's choice the same day.
+
+**Built on the copy, 22 Nov 2026** (the everyday bits: "Yes, voice them"): `D:\FOLab-radio-chatter\atoll_into_copy.py`,
+through `radionews` in English with the host (`'readers': ['host']`).
+- 42 breaks: each news item 4 times, each everyday bit twice.
+- 126 voice files in 8 minutes: each of the 24 sentences spoken once and used wherever it comes.
+- The plugin is written with them.
+- Four breaks as the game will play them are on `D:\FOLab-radio-chatter\listen7.html`.
+- Not in Waikiki yet.
+
 ## Haixin Dongtai
 
 Who speaks for the Huáng on air, and how, is the user's to say. Their breaks will be written in English first for the
 user's yes, then put into Mandarin. The old Mandarin drafts below only show that Mandarin works; their words are set
 aside with the rest. Voices to choose from, on the radio, are on the same page.
+
+**Two newsreaders, not a personality** (the user, 22 Nov 2026: "do a male and a female host and randomly assort them as
+if they are newscasters rather than personalities"; and of whether one reads a break or both do: "either works"):
+- A man (Kokoro's zm_yunyang) and a woman (zf_xiaoxiao), both on the radio, reading formally.
+- Every line of the break (opening, news, closing) is made twice, once in each voice, as two lines the game picks
+  between at random. So a break is read by one, or the two take turns, as a newsroom's would be.
+- A news item's two copies share one count of how often it has aired.
+- A break is: a jingle (one of three at random), an opening, the news the player has earned, a closing, then the songs.
+
+Drafts for the user's yes, with one break read by each newsreader, are on `D:\FOLab-radio-chatter\listen6.html`
+(`hdnews.py`):
+- openings: "Haixin Dongtai. Here is the news." / "Good day, listeners. This is Haixin Dongtai, with the news.";
+- news: the same five facts as Radio Atoll's, in a news register (Kuliouou's fires end "Listeners are advised to keep
+  away");
+- closings: "That is the news. Haixin Dongtai." / "The news is over. Music follows."
+
+The Mandarin is FOLab's own wording, tones and the usual sandhi written in (yì míng, búyào). A native speaker's ear
+would be worth having before it ships.
+
+**Approved and built, 22 Nov 2026** ("yes, that sounds good and looks good. use it"): `radionews.py`
+(`tests/test_radionews.py`), the jingles in `radiojingle.py`.
+- **A break is one line** in RadioHello with three responses: opening, item, closing. The game plays them in order,
+  with no chain of topics to go wrong.
+- **Every item is made `PER_ITEM` (4) times**, each copy with its own opening, closing, a reader per response picked at
+  random, and one of the three jingles laid before the opening in its voice file (the .lip moved to match). The copies
+  share the item's count of airings.
+- **It breaks only when it has news.** The station's script keeps `iNewsReady` in a GameMode block from each item's facts
+  and count. Songs play while iSince < 3 OR iNewsReady == 0, so it never goes quiet.
+- **On the Waikiki copy** (`D:\FOLab-radio-chatter\news_into_copy.py`): 20 breaks, 60 voice files in 83 s, and the
+  plugin written with them (Haixin Dongtai: 4 songs, 20 news lines, its script naming Kuliouou's marker by the editor ID
+  it was given). Two breaks as the game will play them are on listen6.html.
+- **Not yet in Waikiki:** putting it in is `radionews.build` then `radionews.voice` with the same SPEC, on the main
+  session's word.
+
+**A jingle** (the user, 22 Nov 2026: the Chinese reads "have the feel of a news broadcast almost which is
+appropriate, it would be nice to incorporate a little patriotic jingle too, giving the sense of a revolutionary
+broadcast"): `D:\FOLab-radio-chatter\listen5.html`.
+- Three takes of a 6 to 7 second march fanfare to open each news break: a brass band with a snare roll; a band organ
+  with brass, brisker; a full band, slower, ending on a cymbal.
+- Each is shown alone, then leading into a news read.
+- The tunes are FOLab's own, on a five-note scale, made note by note in numpy (`hdjingle.py` on D:), and on the old
+  radio. None quotes or imitates any anthem or song.
+- In the game it would be a song line of its own that only plays at the start of a break: a sound with no words, first
+  in the chain.
+
+**Jingles, chosen 22 Nov 2026:** "i like all of those". All three take turns, one at random before each news
+break, so the opening doesn't wear thin.
 
 ### The first drafts (set aside)
 

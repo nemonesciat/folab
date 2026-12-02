@@ -37,7 +37,12 @@ file and height file; a cell named for a road is where that road ends highest.
   to the map's west edge (-36.7, 10.4), then up that edge through Kalihi to the mountains (-36.7, 24.9). Downtown
   stands beyond it: real ruins you can see and never reach. Kalihi stays the court's border land, guarded from Alewa
   Fort. Sketch: `waikiki-wall-proposal.png`.
-- **Kﾄ］eﾊｻohe was bombed too. [decided, 19 Nov 2026]** The Marine base just north of the map took a bomb; the trade
+- **The north is the Huﾃ｡ng's. [decided, 24 Nov 2026; replaces the dead north below]** The user: "north is huang. we did
+  away with dead north idea when we grew map", "more of the north map can be wild too now, but along the coast will be
+  settled plantations and such, maybe some pirate activity too". So Kailua and Kﾄ］eﾊｻohe are Huﾃ｡ng towns, the windward
+  coast their plantations, the high ground inland wild; a little pirate activity on that coast is possible (not yet
+  placed). Who holds the Pali and the other checkpoints: still the user's to say.
+- ~~**Kﾄ］eﾊｻohe was bombed too. [decided, 19 Nov 2026]**~~ (superseded 24 Nov: see above.) The Marine base just north of the map took a bomb; the trade
   winds (from the northeast) carried its fallout south-west over the Pali and down into downtown, missing Waimﾄ］alo
   and Waikiki. The north beyond Waimﾄ］alo and the Pali road are a second dead zone. How the edge keeps people out:
   see "The edges" below.
@@ -250,10 +255,16 @@ out: Hawaiﾊｻi is about 4,000 km from California.)
     understands exactly what happens at the end. Many are kept below: to work the farms and fields, as slaves in lewder
     servitude, as wives or husbands, as labourers. The least useful go up the mountain and disappear, and so do the ones
     the Vault wants most for itself.
-  - **What the Vault is.** It depends on that steady stream of people to feed itself: its people eat them. They have
-    acquired a taste for it, and enjoy being elites in the clouds who feast on the people below. A sick society.
-  - **Rotting from within.** Some of them are quite mad, from kuru or another disease of madness that the cannibalism,
-    or the way they live, has brought on.
+  - **What the Vault is [changed 25 Nov 2026, the user's words; replaces the cannibalism]:** "the vault would
+    threaten to catastrophically fail if they didn't sacrifice a person periodically. First this began with servants,
+    then unfavored vault dwellers were sacrificed, and eventually over time the vault opened the doors to find people
+    outside. They believe in old volcano gods or something after having to sacrifice people for so long, it was
+    ultimately part of the vault experiment all along. The vault's reactor could demand human sacrifice and it became a
+    ritual for them. They trade charged power or other supplies for a steady stream of sacrifices that keep the reactor
+    happy." So the steady stream of people up the mountain is the reactor's: Vault-Tec programmed it to demand them.
+  - **Rotting from within.** Some of them are quite mad, from the way they live.
+  - **The way to end it [the user, 25 Nov 2026]:** "with a very high science level, the castaway could potentially fix
+    the vault and make it stop its experimental programming."
   - **The Castaway's way in.** The Vault's weakness is what could let the Castaway be the one who takes it over
     (ending 2). **The one who
   finds you hands it to you** in the talk (decided 19 Nov 2026): put on while the conversation is open, as Doc
@@ -324,7 +335,7 @@ order: Hawaiﾊｻi Kai and Koko Marina (the pirates' boatyard, passed first), Kuliﾊ
   them. **The pirate captains are the Vault's own [decided, 19 Nov 2026]:** those it exiles, those who failed their
   proving, and those who simply want to live outside, often its most violent and sociopathic, are allowed to set
   themselves up nicely outside, as pirate captains: they wear Pip-Boys, live out their worst impulses, and still belong
-  to the few ancient families who eat people. They are never allowed to reveal what the Vault does. (So the Vault's
+  to the few ancient families who feed the reactor. They are never allowed to reveal what the Vault does. (So the Vault's
   hold on the pirates is blood, not only payment.)
 - **Sky people below [decided, 19 Nov 2026]:** now and then the Vault's people come down of their own accord: a coming
   of age (their proving), to trade, or other reasons. People who live in the sky with screens on their arms are a
@@ -332,7 +343,7 @@ order: Hawaiﾊｻi Kai and Koko Marina (the pirates' boatyard, passed first), Kuliﾊ
   what everyone needs, and the pirates would come. Nobody asks what happens up there, as asking means owning that their
   own tribute goes there. **They must stay rare.**
 - **One young companion from the Vault [decided, 19 Nov 2026]:** on their coming-of-age trip, not yet told the whole
-  truth (the young grow up in comfort and are told what their people eat only once they come of age), so they hide no
+  truth (the young grow up in comfort and are told what the reactor asks of their people only once they come of age), so they hide no
   secret from you because they don't know it; they know only that their people are better than those below. Their
   story runs beside yours toward finding out what they are, and they may be your way into the Vault. Other sky people
   only as quests need them.

@@ -6,6 +6,115 @@ at the start of any Waikiki work, and before saying anything is ready.
 
 ## Open
 
+- **Vespid hive: no entrance to be seen** (1 Dec 2026 ~20:10, the user, nv-rs 1.0.1 test copy, at night in rain, facing SE; picture `docs/waikiki-report-hive-entrance-1201.webp`): "the hive looks great. where's the entrance though?" and "also there's no entrance by this hive". Every hive has a metal door at its mouth on the downhill side, but on six of seven it couldn't be seen: hives seated on their footprint's lowest ground left hilltop mouths 94 to 415 under the hill, both cliff hives' doors stood ~100 inside the paper, every door (origin at its middle) half under the ground. Made (hivemouth.py, commit 5b26b6d on claude/vespid-poison): a pad dug to each hive's floor before its mouth, a ramp where the hill rises again, plants off the pad, doors clear of the paper with their foot on the sill, 11 cells to navmesh again. Rehearsed on D:\FOLab-vpoison; pictures hive-mouth and hive-cliff-before-after.jpg sent. Waits for the user's yes; then the story session installs it (vespid-hives-into-waikiki.md). Open.
+- **Hive glow too faint at night** (1 Dec 2026, the user): "we wanted the green bits to really glow fron under the paper when it's dark out. as of yet it still is rather invisible". Made (hiveglow.py, hiveset.py, same commit): crack glow 1.6 to 4.0, the crack's, mouth's and comb's glow pictures brighter and wider (21 hive files, no records). Picture hive-glow-before-after.jpg sent. Waits for the user's yes, with the mouths. Open.
+- **Blue Lagoon people: no Mandarin, one line each** (1 Dec 2026 ~20:30, the user, nv-rs 1.0.1 test copy): "nobody in the blue lagoon speaks Mandarin, and they all have one line". Sent to the story session (people and their lines). Open.
+- **Huang walls invisible from a distance** (1 Dec 2026 ~20:15, the user, nv-rs 1.0.1 test copy, at night across a field at a Huang compound: the grey tiled roofs show far off, no wall round them): "why are the huang walls invisible from distance". Cause (first read, through the vespids session): wallset.py NO_FAR = set(PIECES), "a courtyard wall is too low to be seen from the next cell", so the wall pieces have no far version and vanish when their cell unloads; only the 6 m panels have one. Fix: far versions for the wall kinds, then the distant blocks rebuilt. Open.
+- **Vespid poison is the Cazador's, far too strong and long** (1 Dec 2026 ~20:00, the user, nv-rs 1.0.1 test copy): "cazador poison is still a reference, we need to change that for vespids. Vespid poison should be much weaker, last less time or something. its way too strong and long lasting". Sent to the vespids session (local_1687ef42). Made: the Vespid's own sting (vespidpoison.py): workers 2 a second for 6 s and -10 AP, queens 3 for 10 s and -15 AP, against the Cazador's 5 for 30 s and -25; no dizzy script; Antivenom cures both. In the live mod since 1 Dec 20:00 (build 76e8e31e); not yet seen in game. Open.
+- **~ (console) and F12 don't work with the pad in nv-rs 1.0.1** (1 Dec 2026 ~20:00, the user): "i still can't use ~ and f12 with controller enabled, did we set that true for new build?" The console-with-pad row (S0016) was part of lStewieAl's Tweaks built into nv-rs; 1.0.1 took the built-in Tweaks out (nv-rs #1023, 24 Nov): the string is in newest's FalloutNV.exe, not in 1.0.1's. No setting brings it back. Open.
+- **Far plants stop at a line north of Waimanalo** (1 Dec 2026 ~19:50, the user, nv-rs 1.0.1 test copy, 60 fps, looking N from a height; picture `docs/waikiki-report-far-plants-cut-1201.webp`, red line where the far trees end): "why do the plants abruptly cut off in far draw here north of waimanalo?" Guess: the distant blocks (lodobj far plants) were made before the world grew north. Checked 2 Dec: wrong; every dry block has far plants. The game makes far object blocks only within fBlockLoadDistance (125,000, ~30 cells at Waikiki's scale; nv-rs bgsterrainnode.rs fn_006fdfc0). Set to 250,000 in both nv-rs copies' mods profile INIs (old ones kept as .before-far-*). Not yet seen in game. Open.
+- **Large brown blocky blobs far off near the Pink Pearl** (1 Dec 2026 ~19:40, the user, nv-rs 1.0.1 test copy): "there are still some far away meshes that look large and blocky, like large brown blobs, somewhere near the coast by the pink pearl, not sure what the objects were". Likely far versions (farmake.py convex solids, or lodobj blocks) of things near there. To find which. Open.
+- **Retaining walls read as tall black slabs with gaps** (1 Dec 2026 ~19:30, the user, nv-rs 1.0.1 test copy, grid (16, -2), 20 fps; picture `docs/waikiki-report-retaining-walls-1201.webp`: dark lava-rock lengths far taller than a person in front of a grassy hill, a bright slot of earth between two lengths, jagged fins of lengths at different turns and heights on the left): "What's the deal with these walls?" They are retainwall.py's lengths (27 Nov, option (a)): 26 near there, FOLabRetainLava 576/832/1088, each a separate 512-long block stood at its own land point and turn, so neighbours stand offset and leave earth showing, and heights jump in 256 steps. Second picture `-1201b.webp`, along the coast road: the lengths stand as separate fins at different turns in front of a grassy slope, the bare cut face beside them uncovered. Cause: each length takes its own turn from the land points round it (neighbours differ by up to 65 degrees: -70, -73, -49, -25, -7...), so a cut gets a sawtooth of fins, not one wall. Picture of the fix first. Open.
+- **Terrain and placement polish** (26 Nov 2026 ~16:10, the user): "some uneven places around the beaches, the lakes,
+  want everything to look good and level. The path from the beach to the road is still a little steep at the very end by
+  the road at the start ... Make sure items aren't clipped into the ground. That sandbags and other items aren't hanging
+  off the roofs." Sent to the roads-and-rubble session (local_0624117c), pictures first.
+- **Scaffolding and stacked crates look low quality** (26 Nov 2026 ~16:10, the user): "some of the scaffolding, while the
+  right shape, still have low definition textures and disconnected pieces ... The crates I see stacked around ... could
+  also use revamping. Generally, all of our assets need to be high quality." Sent to own-models-cleanup (local_342c7555):
+  scaffold and crate revamps, a quality audit of FOLab's models, and an itemset gap list.
+
+- **Guide pictures look unfinished** (26 Nov 2026 ~09:55, the user): "update the guide to use attractive settings with
+  assets actually in place. Like the huang fortress for instance. these unfinished shots look a little sloppy." Sent to
+  the 3D-view session: clean shots in FOLab's view (no UI) of finished places, docs/guide-shots/; then the guide
+  (claude.ai/artifact/JPqh2dDp6gvvofPsNGbrNb) was rebuilt with them, 26 Nov ~15:40 (version 5).
+
+- **No flow from the start to the first bearings** (26 Nov 2026 ~07:20, the user): "there should be some more stuff that
+  happens right near the start. you walk over the hill and onto the road. the natural way is to walk south towards the
+  shore and hotel ... on the road at that refugee camp, someone should approach you and start a quest ... give a warning
+  about the flotilla? the hotel? is that safe or hostile? ... there needs to be a little flow from the beginning to the
+  first bearings". Sent to fo-quests: "First bearings", a refugee who walks up once, gives bearings (the Pearl, the
+  Flotilla, Waikiki, Kuliʻouʻou), reveals markers, hands into the existing quests.
+  More (~07:40): "add a couple quests in the pearl that reflect all this too. why they are there. who owns them. who the
+  flotilla is ... could be a first 'in' with pirates, or a first way to make them mad, or a way to unlock a ride to
+  waikiki after a quest ... and what relation does that camp have?" Sent to fo-quests: "The Pearl's business", 2-4
+  quests; invented facts listed for the user.
+
+- **Generic people have nothing to say** (26 Nov 2026 ~05:10, the user): "a lot of the random surfers i find in camps and
+  such have no dialogue lines, nothing to say, no reason to exist basically ... they can drop tidbits about game lore, or
+  point out a hidden cache somewhere. maybe just some humor about other npcs ... maybe they give bonuses according to your
+  skills. eventually we need to add companions and maybe even romance options for castaway. for now we just need the non
+  hostile world to feel like it has a reason to exist". Sent to fo-quests: voiced line pools per group (lore from what's
+  decided only, real cache hints, gossip about named people, skill bonuses), after the Pink Pearl people. Companions and
+  romance: later.
+
+- **Pyramids beside the Flotilla from afar** (26 Nov 2026 ~04:55, the user, from the beach looking SW;
+  `docs/reports-1126-flotilla-pyramids.webp`): "are these boat far-aways supposed to be pyramids?" Two tan pyramids by
+  the Flotilla's boats: farmake's convex far versions of sails or tarps. Sent to the story session: far versions by
+  parts, every thin model's far version checked.
+
+- **The Pink Pearl up close and inside** (26 Nov 2026 ~04:45, the user, nv-rs-newest 02b05200;
+  `docs/reports-1126-pinkpearl-lobby.webp`): "counter has naked edge. maybe we should make our own bar and counter sets that
+  dont have naked edges ... none of the npcs have lines. or anything to do. the outside of the building, the windows look
+  better from far away, but up close the hotel looks worse. way too simple. the door also doesnt fit the building. the
+  halls and floors look good so far, but need more detail/relief/texture/baking". Also the NPCs in kit interiors "running
+  around like chickens" (video `docs/reports-video/npcs-1126.mp4`). Sent: hotel-kit (closed bar/counter set, a door in the
+  building's style, a richer near model, relief and baked shade inside), fo-quests (lines and routines for the Pearl's
+  people), story session (the running NPCs).
+
+- **Kit interiors: dead cellar doors, fake shelf items, simplistic look** (26 Nov 2026 ~04:25, the user, in House241
+  after the door fix, nv-rs-newest 02b05200; `docs/reports-1126-house241.webp`): "is cellar door supposed to be traversable?
+  its key only and awkwardly placed" (two DLC03CellarDoor in the floor, locked 255, no key, no link, 40 apart); "we should
+  try to improve the textures and relief a bit, baked lighting and add some detail and grit on the interiors. they look
+  good so far, but still simplistic. I like the work though. however, we need to do something about these artifically
+  dressed shelves. real items should go on these instead. like the real game ... should not be generic cylinders devoid
+  of detail". Sent to richer-interiors: remove dead prop doors, game clutter on shelves, relief/grime/baked shade.
+  Also (~04:35, `docs/reports-1126-bed.webp`): "cant use this bed?" The kit's beds are STATs (1,014 bed-like STATs in
+  the mod's places against 266 FURN), and the bed's striped sheet pokes through its blanket. Sent: beds as FURN with
+  the game's sleep markers, blanket clipping fixed.
+  **The door fix itself seen working by the user 26 Nov ~04:25** ("ok, thank you i was about to lose my mind").
+
+- **Hanging chain bodies run up into the air** (found 26 Nov 2026 ~03:10 by the story session's start-area audit, not yet
+  reported by the user): 109 RaiderCorpseDressingChain refs hang from a chain that runs up into nothing. Not touched; to
+  fix when the user wants (pictures first).
+
+- **The Pink Pearl by the start: windows pop, no inside, nothing to do** (25 Nov 2026 ~22:30, the user, in chat): "What about
+  he big pink hotel right at the start. Does it have an interior? It always abruptly shifts from having like 1-0 windows (far
+  texture) to many windows (close up) and its jarring. The building needs to look a little more consistent close up vs far
+  away. and it needs an interior and activities for the player, maybe some early game things involving the pirates right
+  next door." FOLabHotelPinkPearl (modelsets.pink_pearl, a SKYLINE piece), ref 0xa045546 at 81920,-33792, about 15,000 west
+  of the start. Its far version is far_of's lean one (few windows). After the doorways.
+
+- **The start area must hold up whichever way you walk** (25 Nov 2026 ~22:30, the user): "we need to really audit the
+  experience near the origin. i don't want to experience too many glitches no matter which direction i choose to walk in.
+  it needs to be interesting and free of experience ruining bugs." After the doorways and the Pink Pearl.
+
+- **A doorway by the start that goes nowhere** (25 Nov 2026 ~21:50, nv-rs-newest build 13b66038, first door tried in a
+  brand-new game; the user ended the game and their stream over it; screenshot `docs/reports-1125-black-doorway.webp`):
+  "The very first door i tries by the start does this. it goes nowhere. meaning you did NOT check the interiors and the
+  doors at all. I am very, very disppointed". A weathered wooden shack with mesh windows, a red building beside it,
+  facing south-east: the doorway is plain black, no door, no prompt. Tonight's door checks covered linked doors only
+  (one-way doors); doorways with no door at all were never checked. To do: find it, find every doorway like it on the
+  island, fix, picture first.
+  Found 22:55-23:10: the shack is dlc04shackbarrack01 (+013FB5, 89524,-28090); its front door is there and linked (to
+  FOLabWaikikiHouse241, back again). The black was nv-rs stopping as the place loaded: the log's last line, "Game's main
+  stopped in frame 54618: open function 0102f550: not translated yet (in 008b70d0 < 008a06c0 < 00867f90 < 0054cd20 ...)",
+  an actor's animation reached while the cell's refs were processed; the frozen frame showed the door swung open on black.
+  WRONG (26 Nov ~03:55: the user hit the same door again in a296359d, second stream ruined: "you literally did not fix
+  the same door"). The real cause: the door inside, 0xA0C4424, has FOLabRuinDoor as its base, a STAT, not a DOOR, so
+  the game can't take you there; the door swings open on black. 2,088 linked refs island-wide (every kit interior's way
+  out) have that STAT base. The overnight checks only confirmed links exist both ways, never that both ends are doors.
+  Fix: a DOOR record for the kit door swapped onto all 2,088; a final check that both ends of every link are DOORs.
+  Being checked: whether something in the kit places sets it off. Separately, the island-wide audit found 67 empty
+  doorways and doorways the game never fills (this shack's sides and back); being filled.
+
+- **Hotel floors don't read as a hotel** (24 Nov 2026, with the ghoul tower): "the tower itself will be a leveled dungeon
+  with its own interior, it needs to be laid out more like a hotel. the interiors of the royal hawaiian and the kilauea fail
+  in this regard so far (the upstairs beyond the elevators i mean)". The ghoul tower's floors are laid out as a hotel's
+  (`ghoultower.plan_floor`: one corridor, rooms both sides, lift lobby at one end, stairs up at the other); the Royal
+  Hawaiian's and the Kilauea's upper floors are still the generated ones. Also: "penthouse when made should be a windowed
+  room letting you see outside, like the hotel lobbies".
+
 - **The first beach models look dated** (21 Nov 2026, night, in chat): "should mention that the beach chairs have always
   needed fixing. a few of the first models we made are a bit dated. surfboards, etc". The first waikikiset pieces (the
   loungers, surfboards, board racks, and with them likely the umbrella, cabanas and kiosk). Taken up by the island-things
@@ -318,3 +427,139 @@ at the start of any Waikiki work, and before saying anything is ready.
   ways-in step linked 16 places using an early version that took the navmesh as "outside", but the city navmesh also
   covers floors inside hollow buildings. Going out of one of those 16 may put you inside a building. The doors session's
   fixed steps (17 ways in + 34 cut doorways) replace them at the next install, on the user's word.
+- **New wall door only selectable at its very edge** (22 Nov 2026 ~14:30, the user, two pictures in chat): "only the very edge of the door is selectable??? are they all broken like this". A "Door to House" hung flat on a plastered wall by the cut-doorways step. Likely the wall's collision is in front of most of the door. Sent to the doors session.
+- **Hovering water edges** (22 Nov 2026 ~14:45, the user, FOLab 3D view near cell 32, 0): a cell's own raised water shows a perfectly straight edge hanging in the air. "I DONT WANT TO SEE HOVERING WATER. IF THERE IS A LAKE, ALL EDGES OF THE RAISED WATER MUST BE HIDDEN OR IT ISNT A LAKE, PERIOD." Asked before. Rule: every cell with its own water above the world's level must have land above that water all along every edge of the cell where the neighbour's water is lower, or it loses its raised water.
+- **Floating house** (22 Nov 2026 ~14:55, the user, nv-rs and FOLab 3D near cell 30, -1): a two-storey house with a porch stands above the ground, with daylight and a bank under its front. "must have missed the memo about floating houses too". groundfit.close_gaps was meant to end these (Waikiki 232 to 10 on 18 Nov). Sent with the water job: every building measured for daylight under its walls and fixed.
+- **Naked edges on a rusted metal piece** (22 Nov 2026 ~16:40, the user, nv-rs, picture `docs/waikiki-report-naked-edges-1122.webp`): a big curved rusted-metal shelter on a hillside at night, made of thin sheets whose edges and missing back faces show. "none of our assets are supposed to have naked edges. this shit is very ugly". Not known yet if it is FOLab's (island set shelter?) or the game's. Sent to the island/models session.
+  It was FOLab's lava rock B (ref +09E739, scale 6.7): the surface maker faced every triangle up, so half the rock's bulging
+  sides faced in; the seam cracked; the foot was open. All three lava rocks are now closed solids with a skirt under the
+  foot (0 open edges, test in `tests/test_islandset.py`), the 8 rocks that still stood over a drop taken out; picture
+  `docs/waikiki-lava-rocks-closed.png`. Step handed to the story session 22 Nov ~17:30. Made, not yet seen in game.
+- **Rule (the user, 22 Nov 2026 ~17:00):** rubble, roads and rocks must be CLOSED SOLIDS, no naked (open) edges, "so this is never ever a problem". Roads/rubble: the roads session; rocks: the island session; each with a test that fails on any open edge.
+- **Rule extended (the user, ~17:10):** EVERY FOLab model, buildings and statics too, is a closed solid: "this isnt an xbox 360 ... i never want to see an incomplete shitty half model". Leaning towards replacing the game's half-models used in Waikiki: an audit list comes first. Sent to the own-models session (local_f90bace3).
+- **Two scaffolds through each other** (22 Nov 2026 ~17:25, the user, nv-rs, picture `docs/waikiki-report-scaffolds-1122.webp`): rusty scaffold towers with plank ramps standing through/on top of one another beside a walled yard. "you placed two scaffolds through/on top of each other? please dont do this." Sent to the loot session (ramp towers / roof camps).
+  Cause: rooftops.plan stood each raider camp's lookout tower by the gate with no look at the camp's two shanty stacks; 7 of the
+  10 camps had the lookout through a stack (no other climbable pair anywhere: ramps, guard/bamboo/lifeguard towers all clear).
+  Fix: `climbclear.py` (`part`: each lookout moved, with its finds, to the nearest clear level spot a fresh navmesh climbs to its
+  hut; plants under it cleared; cells navmeshed), and rooftops.plan now refuses any climbable piece standing in another
+  (`tests/test_climbclear.py`). Rehearsed on D:\FOLab-climb-b (7 pairs to 0, all 7 walked to the hut); step
+  `D:\FOLab-climb\climb_into_waikiki.py apply` handed to the story session. Made, not yet seen in game.
+- **Huáng lands** (22 Nov 2026 ~17:20, the user): "presence of pirates and random outsiders, it should be all huang around here" and "they should be speaking mandarin, or broken english in some cases". Sent to the people session: outsiders out of Huáng territory, Huáng lines in Mandarin (pinyin with the English meaning in brackets), a few in broken English.
+- **Walks, can't run indoors** (22 Nov 2026 ~19:00, the user, nv-rs): entering a house, the character can only walk, not run; outside running works. Sent to the story session to find the cause (scripts, effects, encumbrance, or nv-rs losing Always Run on a cell load).
+  Cause found (story session): 108 of the mod's own places (97 houses, 10 works places, Pele's Pipe) were copied with a game cell's water height (XCLW 14,095.9, from the Tops' penthouse and other wet rooms), about 6,700 units above their floors, so the game treats the player as swimming. Fix: those places set dry, and copies made dry by default with a health check. Installs when the game closes.
+- **Huáng path looks terrible** (22 Nov 2026 ~19:30, the user, nv-rs, picture `docs/waikiki-report-huang-path-1122.webp`): "what on earth is this. the path looks terrible". Flat grey patchy paint, black basalt kerb lumps scattered loose across it, grass growing through. Sent to the people session to redo.
+- **Doors still only usable at the edge, after the 21:26 door install** (23 Nov 2026 ~02:30, the user, nv-rs, two pictures:
+  teal glazed leaf in grey liners on a concrete wall, no prompt at the middle, "Door to House" at the frame): "the VERY FIRST
+  door i test after all that is still broken. the same exact way. you lied". The 21:26 fix was the blank-slab look only,
+  never this. Cause (nv-rs's crosshair, fn_00631d60): a building's MOPP wall gets an exact ray, our door (layer 1, convex,
+  no MOPP) only an NiPick of its drawn triangles; nearest wins, and our non-flush leaves sit at y 3.5-8.5 behind the wall's
+  face (NoVac houses' collision at y 0 across the doorway, NVGoodSprhome02's at -5.8), so only the liners in front pick.
+  Sent to the doors session: a check by nv-rs's rule at 5 x 5 spots per door, every door to 100%, then install.
+  SEEN FIXED by the user for one door (23 Nov ~06:00, nv-rs-next, NoVac A ref 0A003B0C with the leaf brought in front of
+  the wall, door_novac_a.nif e93174fe swapped in by hand): "door is fixed. proceed." The full step (every door) goes in next.
+- **Naked edge on red rocks by a mountain door** (23 Nov 2026 ~06:20, the user, nv-rs, picture in chat: two tall red rocks over
+  a dark rock mound at night, a plank frame between): "why is this edge naked". They are the game's Honest Hearts canyon rock
+  NVDLC02RockCanyon16, stood by rockdoor.py beside each door into the mountain (Vault 50's back door, Pele's Pipe), sunk
+  only 70-120; the game buries that model's open underside in canyon walls. Proposed: swap them for FOLab's closed lava
+  rocks (islandset). The user: "ill fix them later, remind me" (by hand, 23 Nov ~06:25).
+- **Stuck walking, nothing undoes it** (23 Nov 2026 ~06:40, the user, nv-rs-next, at 1136, 4625 'right by that broken cave'):
+  loading another save clears it. Not water there: the outside cells round (0,1) are dry (-5632), Pele's Pipe and Vault 50
+  dry. Still wet in the installed plugin (missed by the 108-place drying): 10 Works places at XCLW 14,095.9 (Works007,
+  028, 065, 091, 098, 146, 150, 174, 91, Hale Noelani Works44): to dry next install. Cause of this report not found yet.
+- **The map feels empty and hostile** (23 Nov 2026 ~06:50, the user, playing nv-rs-next): "random enemies just ... from the
+  bushes, all over, there's nothing interesting, nothing to explore, no people to interact with yet. we added all these
+  quests and people but it feels empty and all these encounters feel generic, might as well be random". Design feedback,
+  not a bug: wildlife and hostiles everywhere, people and quests not met on the way, nothing that rewards going somewhere.
+  Waits for the user's word on a plan.
+  More (the user, same time): "player gets no breaks, no sense of progression, no consistent gear upgrades".
+- **Vault climb's guardrails block the way up** (23 Nov 2026 ~07:00, the user, nv-rs-next, picture in chat: rusted road guardrails
+  zigzagging up a steep green slope to the Vault, one length kinked across the path at a bend): "vault ramp needs work, it
+  blocks access up". To look at: rails laid along the switchbacks cross the walkway at the turns. Waits for the user's word.
+  Source: vaultgate.py guardrails() (GuardRailStraight01, RAIL_OUT 110 to the open side of each leg); at each turn-back the
+  next leg's rails start where the last leg's walkway is, so a length lands across the way up.
+- **Vault 50's entrance looks broken, daylight through the door** (23 Nov 2026 ~07:20, the user, nv-rs-next, picture in chat):
+  "why does vault look like this?" The door is a copy of the game's VGearDoorR22, Vault 22's ruined, overgrown gear door
+  (textures dungeons\vaultruined), stood as the game pairs it with Vault22Entrance (local -18,27,-4 vs the game's -21,25,-4).
+  The game buries that portal's back in canyon rock and hill; at Ka'au nothing stands behind it, so the door's holes show
+  sky and slope (and the climb's rail). Also 0 of 50 door-pick spots (the portal covers the leaf). Proposed: an intact gear
+  door with the 50 plate (Vault 50 is kept clean), rock and land banked over the portal's back. Waits for the user.
+- **Idea (the user, 23 Nov 2026 ~07:25):** "make parrots or indigenous hawaiian birds using the crows in fnv". First check the
+  game has a crow (model, skeleton, animations: perched, hop, fly) to retexture and rescale, e.g. ʻiʻiwi (red), ʻapapane, nēnē
+  (goose), ʻio (hawk), feral parrots. Waits for the user's word.
+- **Huáng say English goodbyes** (23 Nov 2026 ~07:30, the user, nv-rs-next): "the huang all speak chinese, but say 'bye' and
+  'see ya' when exiting conversation". The game's own GOODBYE lines for their voice type play. Fix: GOODBYE (and check HELLO,
+  GREETING idles) lines of FOLab's own conditioned on the Huáng faction, said in Mandarin (zàijiàn, màn zǒu...), voiced like
+  their other lines, Zhao Lei's in broken English. Waits for the user's word.
+- **Cazador venom never ends** (23 Nov 2026 ~07:35, the user, nv-rs-next): "what ... is with cazador venom, it never ends".
+  Vanilla stacks a dose per sting and wears off; if it truly never ends it's nv-rs's effect timing (unconfirmed). Also:
+  cazadores (Mojave wasps) have no place on Oʻahu: part of the generic-wildlife feedback (worldlife by ground and tier).
+  The user after (23 Nov ~07:45): "we might have our own kind of venomous bug, or put them in, but not randomly to poison the
+  player. that kills fun". A venomous creature of the island's own, if any, only where it's a known danger with a reason
+  (a nest, a cave, a quest), never scattered as random scrub wildlife.
+- **No hurricane, no sideways rain ever seen** (23 Nov 2026 ~08:00, the user, nv-rs-next): "i dont think ive seen hurricane
+  once ... just squall clouds and rain. our sideways rain never appears?" Even fw 0A0BEC34 (FOLabHurricaneWeather) shows only
+  squall-like cloud and rain. To check: whether the big storm's steps ever run in a real save (bigdue), whether the rain
+  activators (FOLabStormSheets/Scud/Fury) get enabled and draw in nv-rs, and whether the hurricane WTHR reads differently
+  from the squall in nv-rs. Plus a debug item to start the peak. When usage allows.
+  Found 25 Nov 03:00: the big storm's steps ran (the user's saves 20-22); the rain on you was made by PlaceAtMe at the
+  game's start in Doc Mitchell's house and never left it (all four still there in Save 30), and the three weathers
+  differed only in fog. Made (stormfix.py, `D:\FOLab-hurricane\hurricane_into_waikiki.py`, handed to the story session):
+  persistent rain refs in the island world, the weathers plainly darker and closer step by step, the peak 6 h, the
+  Storm Conch (`player.additem FOLabStormConch 1`), `set FOLabStormQuest.force to 1/2/3/4`. Not yet seen in game: open.
+- **Huáng buildings have no far versions** (23 Nov 2026 ~08:10, the user, nv-rs-next, view from a ridge): "never did far
+  buildings for Huang bldgs?" Right: meshes\folab\huang has 33 models and only 2 _lod.nif (settler: 11 of 16), so the halls
+  vanish past the loaded cells. Fix: far versions for huangset's pieces (modelsets VWD), then the distant blocks again
+  (lodobj). When usage allows.
+- **Out of a door and inside a structure again** (23 Nov 2026 ~08:20, the user, nv-rs-next, picture: arrived under a rusted
+  lean-to's posts and roof, a corrugated wall behind, clothesline): "how often have i pointed out this same issue, i exit an
+  interior and im inside a building??" Third time (21 Nov doorclear, 22 Nov ways-in arrivals). Needed: one check of EVERY
+  door's arrival point against everything solid round it (indoors.Buildings covers buildings, not shacks, lean-tos, scaffolds
+  or anything placed later), run after every step that places things, failing the build. Spot not yet known.
+  Spot (the user, ~08:25): x 96192, y 58800 (FOLabWaikiki, cell 23, 14). Fix this arrival first.
+  The user (~08:30): "check all shacks like this one too. they all seem to have the same exact interior. and they always
+  put me inside the shack when i leave". So: every shack-type building's door, arrival outside the shack's own footprint
+  (arrive_out from the shack's real outline, not a step from its door); and the shacks' insides varied (roomvary only
+  varies copies of one place it finds as twins: check shacks were covered, else give them several insides).
+- **The map ends in a straight edge at the north** (23 Nov 2026 ~08:35, the user, nv-rs-next, x 70509 y 102280, cell 17, 24):
+  land stops on a straight line into flat water, dark far hills beyond. "why does the map end here? there seems to be more
+  north of mini map? didnt do the far terrain or soft barrier we talked about". To do: grow the world (or ground) north to
+  where the map shows land, far terrain for it, and the soft barrier at the world's edge. When usage allows.
+- **FOLab's own hotel floating, its shadow on the grass under it** (23 Nov 2026 ~08:45, the user, nv-rs-next, picture: a long
+  front with three windowed bays standing above the lawn, a gap and shadow beneath, a Huáng pagoda and Shouwei beside):
+  "youdid it again". Second report of a raised hotel (22 Nov). Needed: every FOLab building (own sets included, not only
+  catalogue buildings) measured for daylight under its walls after every step that moves ground, failing the build.
+  More (the user, ~09:00, second picture: a many-storeyed block on a raised platform, ground falling away under one end):
+  lowering it buries the platform on the high side, so the fix is the ground raised to the platform's foot along the open
+  side (as groundfit.close_gaps does for catalogue buildings), not moving the building. The user: promised on 22 Nov,
+  nothing was tried. Owed, not the user's to fix.
+- **Moana's inside full of gaps and missing sections** (23 Nov 2026 ~09:10, the user, nv-rs-next, picture: a hotel corridor
+  of the game's kit, walls and ceiling panels missing, floor ending on a drop, the corridor seen through the gaps): "moana
+  interior very glitched, full of gaps and missing sections. needs much work". The Moana's floors (hotelfloors.py) were
+  never walked or looked at in game. Needed: every hotel floor checked for open edges and holes (kitplan walk_check,
+  open_edges) and seen before it counts. Open.
+- **Dr. Albright's shop doesn't open** (23 Nov 2026 ~09:15, the user, nv-rs-next): "you attempt to trade and it never opens
+  a screen". waikikilife's "Let's trade." opens barter by a result script (ShowBarterMenu), never seen to run; the castaway
+  quest notes an INFO result script that never ran in game either. Likely: result scripts on our dialogue lines don't run
+  (nv-rs or how we write them). Same for the four storekeepers by the Royal Hawaiian. Open.
+- **Vault 50's new door has leaves through it** (23 Nov 2026 ~14:30, the user, on docs/waikiki-vault50-door.jpg before install):
+  "the vault door has a bunch of leaves clipped into it". Sent to the doors session: ivy/leaf triangles of the entrance copy
+  inside the door's swept volume out, plants touching it cleared, new picture.
+- **Vault 50's door and climb look rough** (23 Nov 2026 ~14:40, the user): "gotta tidy up the foliage around that door, the
+  path up the vault, both looked rough". Sent to the story session (vaultgate): plants off the path, turns, landing, rails
+  and the door's swing, the edges dressed with care, no grass on the path; pictures before and after.
+- **Ground paint changes in hard straight lines on hills** (23 Nov 2026 ~15:00, the user, FOLab 3D at cell 23, -2): pale sand
+  patches with straight edges against rock and grass along quadrant/cell lines on steep hillsides: "the types of ground paint
+  shift abruptly and you see straight lines between types on hills". Sent to the land session: cause, smooth blends across
+  quadrant and cell edges, no sand on hillsides, counted before/after, pictures.
+- **Huáng goodbyes still English** (23 Nov 2026 ~18:00, the user, nv-rs-next, after the 14:37 install with huangtalk's 117 lines): "I say bye and they say 'Bye' or 'see ya' in English, despite speaking only Mandarin in dialogue". Our GOODBYE lines lose to the stock ones. Sent to the interiors session: find why from the plugin and nv-rs's dialogue code, fix, and the same for all people's lines.
+- **Can't leave the Kilauea lobby** (23 Nov 2026 ~20:00, the user, nv-rs, screenshot: glass shop-front, four leaves, bronze frame; console pick 0A049AB3 = kilauea_open.nif, the building model): "i cant leave kilauea thru these doors. are you sure doors are fixed properly". The glass the player sees is drawn in the building model; the real door (+04A5EF) is elsewhere or covered. Sent to the doors session.
+  Found (the user, second screenshot): the lobby's exit "Door to Waikiki" stands on the OUTSIDE face of the glass front, on the terrace by the lava planters; from inside there's only glass. "the exit has to face inside when inside". Fix: exit on the lobby side, facing in; check the Royal Hawaiian's and Moana's too.
+- **The Blue Lagoon hotel still floats on its wings** (23 Nov 2026 ~20:30, the user, installed da004d65, screenshot: five-storey concrete block, the right wing hanging over grass with daylight under it): "I've asked about the Blue Lagoon many, many times ... a building would not hover like this on its wings ... I have asked many many times since yesterday about this hotel." The floats fix named the wrong building (a shanty at 19,17) as the user's and measured this one as fine (whole-building lowest point). Sent to the land session: find it, measure per wall, ground raised or the model's wings carried down into the ground, and the per-wall measure over every building.
+- **The new land looks bare: did it get a plant pass?** (24 Nov 2026 ~11:00, the user, nv-rs-newest, Save 24 build 01b4b368, night, 60 fps; picture `docs/waikiki-report-bare-hill-1124.webp`: a smooth grassy-textured hill with three lone palms, a road, nothing growing between): "did the new land get a plant pass? this looks pretty empty". Spot not yet known (if north: the new land). Measured from the build: the north's 4,620 cells have 15.7 plants a cell against the old land's 53.4 (27 things a cell vs 73). The north got only osmdress's planting in the grow job; not the passes the old land had after (understory fill, plantgrass's engine grass, plantsplit's budget and seating, farplants). Open.
+  More (the user, same time, second picture over a lake toward Huáng tents, ridge behind, palms and a wreck): "the land looks good so far, but it definitely needs more plants, more stuff to do, more life". Plants to the old land's level (the passes above, under the draw budget); stuff to do and life: the north-life session (Kailua and Kāneʻohe people, markers, guards, trade) and the gap map's empty stretches (`docs/waikiki-gaps/`).
+- **The Kilauea seen from outside still shows the old casino** (24 Nov 2026 ~11:15, the user, nv-rs-newest build 01b4b368, 41 fps; picture `docs/waikiki-report-kilauea-outside-1124.webp`: from a doorway, rows of flat red-and-yellow slot boxes on a bare floor, dark block walls, a mottled ceiling): "view from the outside of the kilauea is still the same. needs updating to reflect whats now inside". The view from outside still has the old stand-in slots, not the casino floor made 23-24 Nov (kilaueafloor, kilaueapeople). Sent to the richer-interiors session. Open.
+- **Casino people: same outfits, standing on the bar, 21 fps** (24 Nov 2026 ~11:20, the user, nv-rs-newest build 01b4b368, inside the Kilauea's casino; picture `docs/waikiki-report-casino-people-1124.webp`: two men in the same orange hibiscus shirt and pale trousers standing ON the round bar's counter, a third on a table by the stage, a woman in the printed dress walking; 21 fps, max 68 ms): "outfits need more variety. people standing on bars. etc". Sent to the doors session (kilaueapeople). Also: 21 fps in the casino. Open.
+- **Naked edge at the casino stage's end** (24 Nov 2026 ~11:25, the user, nv-rs-newest build 01b4b368, the Kilauea casino, 24 fps; picture `docs/waikiki-report-casino-stage-edge-1124.webp`: the lifted stage's tiled front stops in a bare cut edge, its wooden deck runs on as a thin sheet over the floor to the lava-rock planter): "naked edge on the stage end. we either need to close it off, or create a new piece that can mask the edge and sit nicely inside this casino interior". Sent to the richer-interiors session (kilaueafloor). Open.
+- **Floating marble frames outside the Kilauea lobby** (24 Nov 2026 ~11:30, the user, nv-rs-newest build 01b4b368, looking out through the casino's green glass, 29 fps; picture `docs/waikiki-report-kilauea-floating-frame-1124.webp`: a dark green marble two-bay frame with a tall column hangs in the air over the plaza, the city's shacks beyond): "what are these floating elements outside the lobby? they arent supposed to be there outside". Likely left from the open Kilauea's fins/frames cut at the casino's glass (KIL_FIN_OUT, 23 Nov). Sent to the richer-interiors session. Open.
+- **The Pip-Boy map's arrow and markers in the wrong place** (24 Nov 2026 ~11:40, the user, nv-rs-newest build 01b4b368, by Battery Randolph on the coast; pictures `docs/waikiki-report-map-arrow-186.webp`, `-187.webp` with their red circle where they are): "the map feels off ... the minimap arrow should be by the coast facing diamond head". Cause found: the game puts a point at its fraction of MNAM's cells times 51/64 plus 13/128 (FalloutNV.exe 01075010/01075008, nv-rs MapMenu::WorldToMapCoord), leaving a border for the frame; FOLab's worldmap filled the whole picture, so everything sat pulled toward the middle (since the first map, 20 Nov). Fixed in `app/worldmap.py` (land drawn in the middle 51/64; `tests/test_worldmap.py` checks the exe's numbers), before/after `docs/waikiki-map-fix/markers-before-after.png`. Not yet redrawn in Waikiki or seen in game. Open.
+- **No way out of some conversations** (27 Nov 2026 ~18:05, the user, nv-rs-newest build aadb67b3, F12 reports 001 and 002 at the Koko Marina Refugee Camp, cell 22, -7): FOLabKokoRefugee2 offers only "Heard anything? / What's new? / Tell me about this place."; "I can only exit conversations with an option". Refugee1 has the game's "Time for me to go." (GOODBYE INFO 0x1751C5, GenericAdult), which is only for the game's adult voice types (GetIsVoiceType); 69 of the mod's own NPC_ have voice types 0x94EEC/0x94EED outside that list. Sent to the story session: a goodbye of the mod's own for every speaker without one, audited. Also seen: the lauhala sun hat's brim covers the eyes (picture first, waits on the user). Open.

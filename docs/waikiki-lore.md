@@ -55,12 +55,15 @@ here is still open.
 
 - Descendants of Chinese who arrived by ship around the time the bombs fell (a freighter, or a troop transport for an
   invasion that never came). Nobody outside knows for sure.
-- **Xenophobic and mysterious.** Their forebears came speaking Chinese and never mixed with the island's people since.
-  They farm Waimānalo and keep to themselves.
+- **Proud and wary, but open to you [decided, 25 Nov 2026; replaces "keep to themselves"].** Their forebears came
+  speaking Chinese and never mixed with the island's people. They farm Waimānalo and the windward coast. The user: "we
+  should develop more ways into Huang life and revert my previous decision about making them people that never
+  interact with you". So there's work, trade, talk and politics among them for an outsider.
 - Their own culture and language as fully as can be made: Chinese speech and customs, signs and posters in Chinese,
   **artifacts from the mainland** to find in their region (a ship's manifest, political posters, a radio still tuned
   to Beijing, and so on).
-- They speak a little English to the Castaway, no more.
+- Most speak Mandarin to you (on screen: pinyin with the English meaning). Those who deal with outsiders speak broken
+  English.
 - **A radio station of their own**, heard only on their side of the mountain, playing Chinese songs. A working name is
   *Wàngxiāng Diàntái* (望乡电台), "Homeward Gaze Radio": looking toward a homeland you can't go back to.
 - Practical note: the game's fonts can't show Chinese characters. On screen, dialogue and names are in pinyin without
@@ -84,7 +87,7 @@ here is still open.
 - **What that explains:**
   - why the pirates are so strong;
   - where the king's tribute really ends up;
-  - why the Huáng stay closed off (they may be the only ones who know);
+  - why the Huáng elders keep their cliff trail secret (they may be the only ones who know);
   - why the Castaway was at sea (perhaps cargo meant for the Vault).
 - Hints in the world: pre-war guns and medicine in pirate hands; a slave road up Pālolo Valley to the crater, with cages
   and a waystation; the Vault door as the most guarded place on the island, looking almost peaceful from outside.
@@ -96,6 +99,9 @@ here is still open.
    war on Waikiki, a deal with the Huáng, or something worse.
 3. **The Huáng question** (a draft): they have something everyone wants (working pre-war machinery from their ship, or
    the island's best farmland), and everyone wants it differently.
+   [decided, 25 Nov] The landowners back the pirates, because the slave trade fattens their plantations' incomes, at
+   the cost of the realm's cohesion and its government's strength. Allying with the Huáng government means bringing the
+   landowners into line.
 4. **The Vault:** who knows what it is, who profits, and what happens if it's opened, or if its supply stops.
 5. **The wall:** what lies behind it in Ground Zero, and why it was really built.
 

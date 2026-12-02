@@ -1,0 +1,370 @@
+{
+ "stops": {
+  "place": 102,
+  "door": 2129,
+  "person": 277
+ },
+ "finds": 3598,
+ "way_points": {
+  "road": 10997,
+  "trail": 16,
+  "shore": 4421
+ },
+ "empty_over_2_cells": {
+  "road": 2495,
+  "trail": 5,
+  "shore": 1351
+ },
+ "share_empty": {
+  "road": 0.227,
+  "trail": 0.312,
+  "shore": 0.306
+ },
+ "stretches": [
+  {
+   "cell": [
+    -2,
+    46
+   ],
+   "x": -7818,
+   "y": 189676,
+   "points": 433,
+   "across_cells": 14.4,
+   "kind": "road",
+   "kinds": {
+    "road": 266,
+    "shore": 167
+   },
+   "finds_near": 186,
+   "where": "21.1 cells NE of Pali Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -3,
+    30
+   ],
+   "x": -8527,
+   "y": 124852,
+   "points": 242,
+   "across_cells": 10.6,
+   "kind": "road",
+   "kinds": {
+    "road": 242
+   },
+   "finds_near": 149,
+   "where": "9.2 cells NE of Vespid Nest",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -20,
+    58
+   ],
+   "x": -79416,
+   "y": 240986,
+   "points": 231,
+   "across_cells": 14.1,
+   "kind": "shore",
+   "kinds": {
+    "road": 79,
+    "shore": 152
+   },
+   "finds_near": 134,
+   "where": "20.1 cells NE of H-3 Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    38,
+    5
+   ],
+   "x": 155840,
+   "y": 22162,
+   "points": 167,
+   "across_cells": 9.1,
+   "kind": "shore",
+   "kinds": {
+    "road": 38,
+    "shore": 129
+   },
+   "finds_near": 71,
+   "where": "7.5 cells SE of Makapu'u Gate",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -29,
+    67
+   ],
+   "x": -117302,
+   "y": 278268,
+   "points": 156,
+   "across_cells": 8.4,
+   "kind": "shore",
+   "kinds": {
+    "road": 64,
+    "shore": 92
+   },
+   "finds_near": 71,
+   "where": "25.9 cells N of H-3 Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -18,
+    38
+   ],
+   "x": -72381,
+   "y": 157208,
+   "points": 141,
+   "across_cells": 10.5,
+   "kind": "road",
+   "kinds": {
+    "road": 141
+   },
+   "finds_near": 82,
+   "where": "8.0 cells N of Likelike Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -12,
+    34
+   ],
+   "x": -45440,
+   "y": 140223,
+   "points": 138,
+   "across_cells": 8.4,
+   "kind": "road",
+   "kinds": {
+    "road": 138
+   },
+   "finds_near": 88,
+   "where": "7.0 cells N of Pali Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -27,
+    55
+   ],
+   "x": -110032,
+   "y": 226138,
+   "points": 127,
+   "across_cells": 7.9,
+   "kind": "road",
+   "kinds": {
+    "road": 127
+   },
+   "finds_near": 106,
+   "where": "13.6 cells N of H-3 Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    12,
+    60
+   ],
+   "x": 52559,
+   "y": 249135,
+   "points": 120,
+   "across_cells": 5.6,
+   "kind": "shore",
+   "kinds": {
+    "road": 32,
+    "shore": 88
+   },
+   "finds_near": 44,
+   "where": "38.0 cells N of Border Post",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    8,
+    27
+   ],
+   "x": 34216,
+   "y": 113437,
+   "points": 93,
+   "across_cells": 7.0,
+   "kind": "road",
+   "kinds": {
+    "road": 93
+   },
+   "finds_near": 61,
+   "where": "6.2 cells NW of Border Post",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -31,
+    63
+   ],
+   "x": -125674,
+   "y": 258343,
+   "points": 88,
+   "across_cells": 5.0,
+   "kind": "road",
+   "kinds": {
+    "road": 88
+   },
+   "finds_near": 72,
+   "where": "21.0 cells N of H-3 Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -28,
+    27
+   ],
+   "x": -112350,
+   "y": 113127,
+   "points": 73,
+   "across_cells": 11.8,
+   "kind": "road",
+   "kinds": {
+    "road": 73
+   },
+   "finds_near": 54,
+   "where": "8.0 cells SW of Likelike Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -29,
+    58
+   ],
+   "x": -115943,
+   "y": 241160,
+   "points": 68,
+   "across_cells": 5.1,
+   "kind": "road",
+   "kinds": {
+    "road": 68
+   },
+   "finds_near": 59,
+   "where": "16.9 cells N of H-3 Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -31,
+    24
+   ],
+   "x": -125887,
+   "y": 100871,
+   "points": 62,
+   "across_cells": 8.1,
+   "kind": "road",
+   "kinds": {
+    "road": 62
+   },
+   "finds_near": 47,
+   "where": "6.2 cells N of Alewa Fort",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    22,
+    -13
+   ],
+   "x": 93679,
+   "y": -50037,
+   "points": 59,
+   "across_cells": 6.4,
+   "kind": "shore",
+   "kinds": {
+    "shore": 59
+   },
+   "finds_near": 0,
+   "where": "3.4 cells S of Hanauma Bay",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    19,
+    24
+   ],
+   "x": 81219,
+   "y": 99840,
+   "points": 57,
+   "across_cells": 7.2,
+   "kind": "shore",
+   "kinds": {
+    "shore": 57
+   },
+   "finds_near": 39,
+   "where": "5.9 cells N of Waimanalo Beach Squatters' Camp",
+   "worst_cells_to_anything": 3.8
+  },
+  {
+   "cell": [
+    31,
+    -4
+   ],
+   "x": 130249,
+   "y": -15506,
+   "points": 56,
+   "across_cells": 7.4,
+   "kind": "shore",
+   "kinds": {
+    "shore": 56
+   },
+   "finds_near": 36,
+   "where": "5.6 cells NE of Koko Marina Raider Camp",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -22,
+    12
+   ],
+   "x": -89846,
+   "y": 50784,
+   "points": 47,
+   "across_cells": 5.7,
+   "kind": "road",
+   "kinds": {
+    "road": 47
+   },
+   "finds_near": 34,
+   "where": "4.1 cells E of Pacific Heights Beacon",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    -25,
+    58
+   ],
+   "x": -99488,
+   "y": 240003,
+   "points": 45,
+   "across_cells": 5.4,
+   "kind": "road",
+   "kinds": {
+    "road": 45
+   },
+   "finds_near": 40,
+   "where": "17.6 cells N of H-3 Checkpoint",
+   "worst_cells_to_anything": 4.0
+  },
+  {
+   "cell": [
+    37,
+    13
+   ],
+   "x": 155068,
+   "y": 54340,
+   "points": 45,
+   "across_cells": 2.1,
+   "kind": "shore",
+   "kinds": {
+    "shore": 45
+   },
+   "finds_near": 16,
+   "where": "6.3 cells NE of Makapu'u Gate",
+   "worst_cells_to_anything": 4.0
+  }
+ ]
+}
