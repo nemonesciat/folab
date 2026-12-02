@@ -17,15 +17,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def main(args):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')     # (a test's line with a character the console's code page lacks)
     tests = sorted(glob.glob(os.path.join(HERE, 'test_*.py')))
+    if args and args[0].startswith('--from='):          # (go on from a test, by name: --from=huangland)
+        first = args.pop(0)[7:].lower()
+        tests = [t for t in tests if os.path.basename(t)[5:-3].lower() >= first]
     if args:
         tests = [t for t in tests if any(a.lower() in os.path.basename(t).lower() for a in args)]
     failed = 0
     for t in tests:
         home = tempfile.mkdtemp(prefix='folab-test-')
         start = time.time()
+        # (utf-8 both ways: a test printing Mandarin left stdout None under Windows' own code page and stopped the run)
         r = subprocess.run([sys.executable, t], cwd=os.path.join(HERE, '..', 'app'), capture_output=True, text=True,
-                           env=dict(os.environ, FOLAB_HOME=home, FOLAB_NV_INI=os.path.join(home, 'ini')))
+                           encoding='utf-8', errors='replace',
+                           env=dict(os.environ, FOLAB_HOME=home, FOLAB_NV_INI=os.path.join(home, 'ini'), PYTHONIOENCODING='utf-8'))
         out = (r.stdout + r.stderr).splitlines()
         passes = sum(l.startswith('PASS') for l in out)
         fails = [l for l in out if l.startswith('FAIL')]

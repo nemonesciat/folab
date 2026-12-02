@@ -92,7 +92,11 @@ for hotel, H in HF.HOTELS.items():
         pr.apply('navmeshes', nav, merge=True)
         ppl, rep = HF.people_ops(gd, pr, m, names)
         placed = {k: (v['placed'] if isinstance(v, dict) else 0) for k, v in rep.items()}
-        check('the Royal Hawaiian: every floor is held by someone, more higher up', all(placed.values()) and placed[m['places'][-1]] >= placed[m['places'][0]], placed)
+        # (only the mod's own people since 23 Nov 2026, ourpeople.own_base: a gang's man is one of the mod's pirates, anyone
+        # else of the game's is left out; this fresh mod has no pirates of its own, so nobody of the game's stands there)
+        adds = [o for o in ppl if o.get('op') == 'add']
+        check("the Royal Hawaiian: nobody of the game's is placed on its floors (only the mod's own people)",
+              all(str(o.get('base') or '').startswith('+') or str(o.get('base') or '').startswith('$') for o in adds), placed)
         near = 0
         for o in ppl:
             if o.get('op') != 'add':

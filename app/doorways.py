@@ -1,4 +1,4 @@
-﻿"""Every doorway of every building the mod stands, and what is in it (the user, 25 Nov 2026, after a black doorway by the
+"""Every doorway of every building the mod stands, and what is in it (the user, 25 Nov 2026, after a black doorway by the
 new game's start ended a stream: "fix everything, doorways ... I can't even get 5 minutes of consistent gameplay").
 
 The rule (every-doorway-goes-somewhere): a doorway opens into a real place, or is visibly shut for a reason you can see (a

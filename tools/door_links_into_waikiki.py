@@ -1,4 +1,4 @@
-﻿"""door_links_into_waikiki.py [real] [--home H] [--app A]: doors a navmesh edit left with no triangle linked again (the
+"""door_links_into_waikiki.py [real] [--home H] [--app A]: doors a navmesh edit left with no triangle linked again (the
 Workshop's item 4, 23 Nov 2026: the Royal Hawaiian's city door +047E98 had no navmesh link). shell_navmesh_out took the
 triangle it was linked to (triangle 80 of cell 000DC6's mesh, in the lobby's sealed island); navedit then looks for the
 nearest triangle left, but navbuild._ref_position gave no place for a door the mod added, so the door went into the
