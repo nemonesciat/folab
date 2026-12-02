@@ -45,7 +45,8 @@ TEARS = {'ruin': 1, 'hill': 2, 'great': 2}   # (places the paper has broken open
 PAPER = [(150, 146, 138), (176, 170, 160), (128, 122, 114), (166, 150, 128), (196, 190, 180), (140, 132, 120), (158, 138, 112)]
 CHAR = (46, 40, 34)
 GLOW = (120, 255, 90)
-CRACK_GLOW = 1.6                # (how bright the light under the flaps is: the one number to turn once it's seen at night)
+CRACK_GLOW = 4.0                # (how bright the light under the flaps is: 1.6 was all but invisible at night in game, the user
+                                # 1 Dec 2026: "we wanted the green bits to really glow from under the paper when it's dark out")
 FLAP = 0.07                     # (how far a flap's edge stands off the one under it, a part of the radius)
 GROUND_AT = 0.12                # (where on the egg the ground cuts it: the foot is that much narrower than the middle)
 EGG_MID = 0.42
@@ -443,10 +444,11 @@ def crack(size=256, seed=7):
     v = yy / h
     tone = _noise(rnd, h, w, 4, 16)
     col = np.array((44, 40, 34), np.float32) * (0.7 + 0.5 * tone[..., None])
-    # (only deep in, where the crack meets the band under it, and faint: light seeping out, nothing growing)
-    deep = np.clip((v - 0.35) / 0.65, 0, 1) ** 1.3
-    flick = 0.4 + 0.6 * _noise(rnd, h, w, 3, 10) ** 2
-    glow = (0.6 * deep * flick)[..., None] * np.array(GLOW, np.float32)[None, None, :]
+    # (from just under the flap's edge to the band under it, brightest deep in: the nest's light pouring out under every
+    # flap, to be seen at night; it was faint and only deep in, and didn't show in game)
+    deep = np.clip((v - 0.08) / 0.6, 0, 1) ** 0.8
+    flick = 0.65 + 0.35 * _noise(rnd, h, w, 3, 10) ** 2
+    glow = (1.0 * deep * flick)[..., None] * np.array(GLOW, np.float32)[None, None, :]
     col = col * (1 - 0.3 * deep[..., None]) + 0.12 * glow
     return np.clip(col, 0, 255), 0.4 + 0.2 * tone, np.clip(glow, 0, 255)
 
@@ -468,9 +470,9 @@ def dark(size=512, seed=6):
     col = pal[np.floor(rings).astype(int) % len(pal)] * (0.85 + 0.2 * _noise(rnd, n, n, 64, 64))[..., None]
     shade = np.clip(q * 1.25, 0, 1) ** 1.3            # (dark toward the middle)
     col = col * (0.08 + 0.92 * shade[..., None])
-    deep = np.clip(1 - q / 0.45, 0, 1) ** 1.5
-    flick = 0.5 + 0.5 * _noise(rnd, n, n, 5, 5)
-    glow = (0.55 * deep * flick)[..., None] * np.array(GLOW, np.float32)[None, None, :]
+    deep = np.clip(1 - q / 0.6, 0, 1) ** 1.2
+    flick = 0.6 + 0.4 * _noise(rnd, n, n, 5, 5)
+    glow = (1.0 * deep * flick)[..., None] * np.array(GLOW, np.float32)[None, None, :]
     height = 0.3 + 0.4 * np.clip(q, 0, 1) + 0.1 * (rings - np.floor(rings))
     return np.clip(col + 0.15 * glow, 0, 255), np.clip(height, 0, 1), np.clip(glow, 0, 255)
 
@@ -589,9 +591,9 @@ def comb(size=1024, seed=8):
     rgb *= (0.9 + 0.2 * tone)[..., None]
     # light: honey faintly alight, a very few cells lit from deep in, a thread or two of vein over the walls
     lit = np.zeros((n, n))
-    lit[honey] = 0.07                                   # (a green sheen in the amber, not a lamp)
+    lit[honey] = 0.3                                    # (a green light in the amber, to be seen at night)
     deep_lit = (K == 5) & (hd < 0.8)
-    lit[deep_lit] = 0.45 * np.clip(1 - hd[deep_lit] / 0.8, 0, 1)
+    lit[deep_lit] = 1.0 * np.clip(1 - hd[deep_lit] / 0.8, 0, 1)
     glow = lit[..., None] * np.array(GLOW, np.float64)[None, None, :]
     rgb = rgb + 0.2 * glow
     return (np.clip(rgb, 0, 255).astype(np.float32), np.clip(height, 0, 1).astype(np.float32), np.clip(glow, 0, 255).astype(np.float32),

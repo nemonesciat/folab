@@ -76,7 +76,7 @@ for name in guns.GUNS:
         check(name + ': ' + nm + ' carries an empty transform controller', ok)
     # where the parts lie against the ride-on gun's
     for part, want in base.items():
-        if part not in m['parts'] or not isinstance(want[0], tuple):
+        if part not in m['parts'] or not isinstance(want[0], tuple) or (name, part) in guns.AWAY:
             continue
         lo, hi = bounds(m['parts'][part])
         blo, bhi = want
@@ -90,11 +90,16 @@ for name in guns.GUNS:
     marks = m['marks']
     check(name + ': the muzzle ahead of everything, at the barrel\'s height', marks['ProjectileNode'][0] >= max(
         bounds([s for ss in m['parts'].values() for s in ss])[1][0] - 0.1, 0) and abs(marks['ProjectileNode'][1] - base['ProjectileNode'][1]) < 0.5)
-    check(name + ': the eye where the ride-on gun\'s is', math.dist(marks['##SightingNode'], base['##SightingNode']) < 0.1)
-    # nothing stands in the sight line between the rear sight and the front post but those
     every = [s for ss in m['parts'].values() for s in ss]
-    x0, x1 = guns.SIGHTS[name]
-    eye = marks['##SightingNode']
+    if '##SightingNode' in base:
+        check(name + ': the eye where the ride-on gun\'s is', math.dist(marks['##SightingNode'], base['##SightingNode']) < 0.1)
+        x0, x1 = guns.SIGHTS[name]
+        eye = marks['##SightingNode']
+    else:           # (a scoped gun: no eye mark, as its ride-on gun has none)
+        check(name + ': no eye mark, as its scoped ride-on gun', '##SightingNode' not in marks)
+        x0 = x1 = 0
+        eye = (0, 0, 0)
+    # nothing stands in the sight line between the rear sight and the front post but those
     blocked = 0
     for s in every:
         p = s['p']
@@ -140,7 +145,7 @@ if '--no-game' not in sys.argv:
         return names
     first = 'meshes\\characters\\_1stperson\\'
     check('every automatic shot moves the charging handle', '##riotMechanism' in kf_targets(first + '2haattackloop.kf'))
-    PREFIX = {3: '1hp', 6: '2ha'}
+    PREFIX = {3: '1hp', 5: '2hr', 6: '2ha'}
     for name in guns.GUNS:
         m = guns.build(name)
         rec = recordio.load(gd, guns._game(gd, m['base'], 'WEAP'))
@@ -199,7 +204,15 @@ if '--no-game' not in sys.argv:
               and get('FULL')['value'] == m['shown'] and not any(t in tags for t in ('MODT', 'WMI1', 'MWD1', 'WNM1'))
               and {f['name']: f['value'] for f in get('DATA')['fields']}['Clip size'] == guns.GUNS[name][3] and mine['Mod 2 effect'] == 0)
         check(name + ': one of each subrecord the game has once', all(tags.count(t) == 1 for t in ('EDID', 'MODL', 'NAM0', 'DATA', 'DNAM', 'ETYP')))
-        check(name + ': no scope overlay (MOD3: the gun is hidden when aimed)', 'MOD3' not in tags)
+        if guns.OVERRIDES.get(name, {}).get('scope'):
+            check(name + ': keeps its ride-on gun\'s scope overlay (looked through when aimed)', 'MOD3' in tags)
+        else:
+            check(name + ': no scope overlay (MOD3: the gun is hidden when aimed)', 'MOD3' not in tags)
+        want = guns.OVERRIDES.get(name, {}).get('damage')
+        dmg = {f['name']: f['value'] for f in get('DATA')['fields']}['Damage']
+        fdmg = {f['name']: f['value'] for f in next(s for s in fires['subs'] if s['tag'] == 'DATA')['fields']}['Damage']
+        check(name + ': its damage (a unique\'s over its kind)', dmg == (want if want else round(fdmg * guns.OVERRIDES.get(name, {}).get('boost', 1.0))),
+              (dmg, fdmg))
 
     # into a mod of its own and out through the writer (only in a scratch home: tests/run.py gives one)
     if os.environ.get('FOLAB_HOME'):

@@ -2,6 +2,69 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "folab-lookround",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLabScratch\\look&& set FOLAB_NV_INI=D:\\FOLabScratch\\look\\ini&& py -3 app/server.py 8811 --no-browser"
+      ],
+      "port": 8811
+    },
+    {
+      "name": "folab-scenes",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-startaudit\\home&& set FOLAB_NV_INI=D:\\FOLab-startaudit\\ini&& py -3 app/server.py 8805 --no-browser"
+      ],
+      "port": 8805
+    },
+    {
+      "name": "folab-ghoul",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLabScratch\\ghoul&& set FOLAB_NV_INI=D:\\FOLabScratch\\ghoul\\ini&& py -3 app/server.py 8871 --no-browser"
+      ],
+      "port": 8871
+    },
+    {
+      "name": "northplants-after",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLabScratch\\northplants\\home&& set FOLAB_NV_INI=D:\\FOLabScratch\\northplants\\ini&& py -3 app/server.py 8862 --no-browser"
+      ],
+      "port": 8862
+    },
+    {
+      "name": "northplants-before",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLabScratch\\northplants\\base&& set FOLAB_NV_INI=D:\\FOLabScratch\\northplants\\ini&& py -3 app/server.py 8861 --no-browser"
+      ],
+      "port": 8861
+    },
+    {
+      "name": "folab-huang-before",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-huang\\home&& set FOLAB_NV_INI=D:\\FOLab-huang\\ini&& py -3 app/server.py 8791 --no-browser"
+      ],
+      "port": 8791
+    },
+    {
+      "name": "folab-huang-after",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-huang\\home2&& set FOLAB_NV_INI=D:\\FOLab-huang\\ini&& py -3 app/server.py 8792 --no-browser"
+      ],
+      "port": 8792
+    },
+    {
       "name": "folab",
       "runtimeExecutable": "py",
       "runtimeArgs": [
@@ -247,6 +310,15 @@
       "port": 8797
     },
     {
+      "name": "folab-bunker",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_HOME=D:\\FOLab-bunker\\home&& set FOLAB_NV_INI=D:\\FOLab-bunker\\ini&& set FOLAB_NO_GAME_WRITES=1&& py -3 app/server.py 8799 --no-browser"
+      ],
+      "port": 8799
+    },
+    {
       "name": "folab-vault2",
       "runtimeExecutable": "cmd",
       "runtimeArgs": [
@@ -289,8 +361,89 @@
         "/c",
         "D:\\FOLabScratch\\v50full\\serve.cmd"
       ],
-      "port": 8851,
+      "port": 8853,
       "autoPort": false
+    },
+    {
+      "name": "folab-far",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-far\\home&& set FOLAB_NV_INI=D:\\FOLab-far\\ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8801 --no-browser"
+      ],
+      "port": 8801
+    },
+    {
+      "name": "folab-vault-before",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-vaultlook\\before&& set FOLAB_NV_INI=D:\\FOLab-vaultlook\\before\\ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8851 --no-browser"
+      ],
+      "port": 8851
+    },
+    {
+      "name": "folab-vault-after",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-vaultlook\\after&& set FOLAB_NV_INI=D:\\FOLab-vaultlook\\after\\ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8852 --no-browser"
+      ],
+      "port": 8852
+    },
+    {
+      "name": "folab-terrain",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLabScratch\\terrain&& set FOLAB_NV_INI=D:\\FOLabScratch\\terrain\\ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8810 --no-browser"
+      ],
+      "port": 8810
+    },
+    {
+      "name": "folab-bonus",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-bonus\\home&& set FOLAB_NV_INI=D:\\FOLab-bonus\\ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8813 --no-browser"
+      ],
+      "port": 8813
+    },
+    {
+      "name": "folab-walls",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-walls\\home&& set FOLAB_NV_INI=D:\\FOLab-walls\\ini&& py -3 app/server.py 8796 --no-browser"
+      ],
+      "port": 8796
+    },
+    {
+      "name": "folab-survey",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-held\\survey-home&& set FOLAB_NV_INI=D:\\FOLab-held\\survey-ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8811 --no-browser"
+      ],
+      "port": 8811
+    },
+    {
+      "name": "folab-first10",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLab-first10\\home&& set FOLAB_NV_INI=D:\\FOLab-first10\\ini&& set TEMP=D:\\FOLab-tmp&& set TMP=D:\\FOLab-tmp&& py -3 app/server.py 8861 --no-browser"
+      ],
+      "port": 8861
+    },
+    {
+      "name": "folab-lookbefore",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set FOLAB_NO_GAME_WRITES=1&& set FOLAB_HOME=D:\\FOLabScratch\\look-before&& set FOLAB_NV_INI=D:\\FOLabScratch\\look-before\\ini&& py -3 app/server.py 8813 --no-browser"
+      ],
+      "port": 8813
     }
   ]
 }

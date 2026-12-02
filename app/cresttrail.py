@@ -415,4 +415,4 @@ def ops(gd, pr, world, side, places, last, cat=None, box=(-126000.0, 132000.0, -
     moves = [{'op': 'move', 'cell': ck, 'ref': rk, 'p': p} for (ck, rk), p in sorted(B.moved.items()) if (ck, rk) not in B.gone]
     rep = dict(T.rep, land_cells=len(lands), missing=sorted(B.rep['missing']), added=sum(1 for o in B.ops if o['op'] == 'add'),
                removed=sum(1 for o in B.ops if o['op'] == 'remove'), lines={k: [[round(x), round(y)] for x, y in v] for k, v in lines.items()})
-    return lands + moves + B.ops, rep, sorted(B.cells)
+    return __import__('basaltswap').instead(gd, pr, lands + moves + B.ops), rep, sorted(B.cells)     # (basalt cairns, not red rock)

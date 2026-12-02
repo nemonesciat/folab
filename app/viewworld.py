@@ -51,7 +51,11 @@ class SourceWriter:
         return (self.masters.index(name) << 24) | (fid & 0xFFFFFF)
 
     def link(self, key):
-        return self.local(self.gd.from_key(key)) if key else 0
+        if not key:
+            return 0
+        if key.startswith('+'):             # (one of the mod's own, a ground texture the land uses: numbered as espwrite does)
+            return self.own(int(key[1:], 16))
+        return self.local(self.gd.from_key(key))
 
     def remap_fields(self, i, tag, subs):
         """Form IDs in a record copied from plugin i, from its numbering to the source plugin's (as espwrite's)."""

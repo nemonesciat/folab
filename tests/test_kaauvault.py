@@ -35,10 +35,12 @@ check('every scene a room names exists', all(n in L.SCENES for k, v in KV.STORY.
 check('its story is never drawn for an ordinary vault', all(L.STORIES[KV.STORY_KEY].get(k) for k in ('given', 'kept')))
 prog = KV.program(4, random.Random(1))
 names = [s.name for s in prog]
-check('only decided rooms unless asked: no reclamation plant or holding rooms', not {'the reclamation plant', 'the holding rooms'} & set(names))
-check('… asked, they come in', {'the reclamation plant', 'the holding rooms'} <= {s.name for s in KV.program(4, random.Random(1), proposed=True)})
-check('the user\'s answers (22 Nov): the council chamber, kitchens and cold store, servants\' quarters, a back door room',
-      {'the council chamber', 'the kitchens', 'the cold store', "the servants' quarters", 'the back door'} <= set(names) and sum(s.back for s in prog) == 1)
+check('no room of the old story (reclamation plant, cold store): the reactor\'s sacrifice replaced it (25 Nov)',
+      not {'the reclamation plant', 'the cold store', 'the holding rooms'} & ({s.name for s in KV.program(4, random.Random(1), proposed=True)} | set(names)))
+check('the user\'s answers: the council chamber, kitchens, the holding cell, servants\' quarters, a back door room',
+      {'the council chamber', 'the kitchens', 'the holding cell', "the servants' quarters", 'the back door'} <= set(names) and sum(s.back for s in prog) == 1)
+check('nothing of the old story in any scene: no flesh, chains, bloody tray or freezer',
+      not {'HumanFlesh', 'RaiderCorpseDressingChain', 'SurgicalTrayBloody01', 'GroceryFreezer01'} & {t[0] for v in KV.SCENES.values() for t in v})
 check('… no back door unless wanted', not any(s.back for s in KV.program(4, random.Random(1), back=False)))
 check('the reactor is laid last, at the end of the power wing', prog[-1].purpose == 'reactor' and prog[-1].wing == 'power')
 
@@ -63,9 +65,7 @@ for seed in (1, 2):
     check('seed %d: two ways out, the gear door\'s and a back door (in its own room)' % seed, plan.back and len(backs) == 2 and sum(1 for it in backs if it.link == 'back') == 1
           and plan.owners[plan.cells[plan.back[0]]].get('name') == 'the back door')
     check('seed %d: lit and clean: no rubble, nothing dirty or broken, no failing lights' % seed, not [it for it in g['items'] if D.dirty(sv[VAULT], it)])
-    meat = G.key(told.keys['HumanFlesh'][0])
-    check('seed %d: the eating shown plainly: meat in the kitchens and on the feast hall\'s plates' % seed,
-          scenes['butchery'] and scenes['banquet'] and sum(1 for it in g['items'] if it.key == meat) >= 4)
+    check('seed %d: an ordinary kitchen, the holding cell, the feast hall' % seed, scenes['kitchen table'] and scenes['held'] and scenes['banquet'])
     check('seed %d: no gap to fall down, furnished or not' % seed, not g['walk']['edges'] and not P.walk_check(G, P.tiles_for(G, kits, VAULT, store, sv), plan, g['made'], {})['edges'])
     pic = planpic.svg(plan, g['items'], 'test')
     check('seed %d: its picture names its rooms and shows every level' % seed, pic.startswith('<svg') and 'the feast hall' in pic and
@@ -130,3 +130,7 @@ outside = sum(1 for y in range(0, 700, 7) for x in range(0, VN.SIZE, 7) if px[(y
 check('the gear door\'s plate shows 50: figures drawn on it, the rest of the sheet as it was', drawn > 1000 and changed > 1000 and outside == 0, str((drawn, changed, outside)))
 old_doors = {G.key(f) for f, (_i, r) in G.forms.items() if r.tag == 'DOOR' and G.edid(f) in KV.CLEAN_DOORS}
 check('no door showing another vault\'s number (the ruined sliding door swapped for the plain one)', not any(o.get('base') in old_doors for o in KV.ops(G, kits, 3, 1, [0, 0, 0], store, {}, sv)['ops']))
+kv2 = KV.ops(G, kits, 3, 1, [0, 0, 0], store, {}, sv)['ops']
+check('no terminal of another vault (Vault 3\'s overseer terminal in the office set piece is left out)',
+      not any(o.get('op') == 'add' and isinstance(o.get('base'), str) and not o['base'].startswith('$') and G.forms[G.from_key(o['base'])][1].tag == 'TERM'
+              and (G.edid(G.from_key(o['base'])) or '').startswith(('V0', 'V1', 'V2', 'Vault')) for o in kv2))

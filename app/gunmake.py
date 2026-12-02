@@ -187,6 +187,99 @@ def box(m, lo, hi):
     m.quad([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1))
 
 
+SHADE_CELL, SHADE_REACH = 0.25, 4.0      # (a gun's shade: little cubes a quarter unit, rays out four units)
+SHADE_DEPTH = 0.65                       # (how much of it: a held thing is lit close up; the mean comes out ~0.83)
+
+
+def bake_shade(shapes, seed=1):
+    """Shade baked into every corner's colour (shade.bake, as FOLab's buildings and the game's own models carry it): dark
+    in the corners, the crevices and under what overhangs, open faces as lit. A held thing has no ground and no grime; its
+    up is y (shade's is z), so the bake runs on a copy turned y-up to z-up and the colours come back. Puts 'c' on each."""
+    import shade
+    turned_ = []
+    for s in shapes:
+        p, n = s['p'], s['n']
+        turned_.append(dict(s, p=[v for k in range(0, len(p), 3) for v in (p[k], -p[k + 2], p[k + 1])],
+                            n=[v for k in range(0, len(n), 3) for v in (n[k], -n[k + 2], n[k + 1])]))
+    shade.bake(turned_, seed=seed, ground=False, dirt=False, reach=SHADE_REACH, cell=SHADE_CELL)
+    for s, t in zip(shapes, turned_):
+        s['c'] = [round(1 - SHADE_DEPTH * (1 - v), 3) if k % 4 != 3 else v for k, v in enumerate(t['c'])]
+    return shapes
+
+
+def rounded(m, poly, z0, z1, r=None, step=0.7, arc=3, per=None):
+    """A side profile [(x, y)] made solid between z0 and z1 with its edges ROUNDED, as a stock, a grip or a handguard is
+    shaped, not sawn: cut across at stations along x (every `step` and at each of the profile's corners), each cut a
+    rectangle as tall as the profile there and as wide as z0..z1 with its corners rounded by r (default: most of the
+    narrower half), `arc` points to a corner. Smooth normals (round along and across), the grain (u) along x, ends capped.
+    The profile must be one span tall at every x (a stock with its grip is)."""
+    per = per or m.per
+    xs_all = [p[0] for p in poly]
+    lo, hi = min(xs_all), max(xs_all)
+    xs = sorted(set([round(v, 4) for v in xs_all] + [lo + step * k for k in range(1, int((hi - lo) / step))]))
+
+    def span(x):
+        ys = []
+        for k in range(len(poly)):
+            (ax, ay), (bx, by) = poly[k], poly[(k + 1) % len(poly)]
+            if abs(ax - bx) < 1e-9:
+                if abs(ax - x) < 1e-6:
+                    ys += [ay, by]
+            elif min(ax, bx) - 1e-6 <= x <= max(ax, bx) + 1e-6:
+                ys.append(ay + (by - ay) * (x - ax) / (bx - ax))
+        return (min(ys), max(ys)) if ys else None
+    zc, w = (z0 + z1) / 2.0, (z1 - z0) / 2.0
+    rings, centres = [], []
+    for x in xs:
+        sp = span(x)
+        if not sp:
+            continue
+        ya, yb = sp
+        h = max((yb - ya) / 2.0, 0.05)
+        yc = (ya + yb) / 2.0
+        rr = min(r if r is not None else 0.8 * min(h, w), h * 0.95, w * 0.95)
+        pts = []
+        # (four corners, each an arc from one side's normal to the next; corner centres inset by rr)
+        for cy_, cz_, a0 in ((yc + h - rr, zc + w - rr, 0.0), (yc - h + rr, zc + w - rr, math.pi / 2),
+                             (yc - h + rr, zc - w + rr, math.pi), (yc + h - rr, zc - w + rr, 1.5 * math.pi)):
+            for j in range(arc + 1):
+                a = a0 + (math.pi / 2) * j / arc
+                ny, nz = math.cos(a), math.sin(a)
+                pts.append((x, cy_ + rr * ny, cz_ + rr * nz))
+        rings.append(pts)
+        centres.append(yc)
+    # (the corners run round: top-right arc goes up to right, etc.; normals worked out from the neighbours below)
+    nr, nk = len(rings), len(rings[0])
+    ids = []
+    for i, ring in enumerate(rings):
+        row = []
+        arcl = 0.0
+        for k, p in enumerate(ring):
+            a, b = rings[max(0, i - 1)][k], rings[min(nr - 1, i + 1)][k]
+            t = [b[j] - a[j] for j in range(3)]
+            c, d = ring[(k - 1) % nk], ring[(k + 1) % nk]
+            s = [d[j] - c[j] for j in range(3)]
+            n = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]]
+            out = [0.0, p[1] - centres[i], p[2] - zc]
+            if sum(n[j] * out[j] for j in range(3)) < 0:
+                n = [-v for v in n]
+            if k:
+                arcl += math.dist(ring[k - 1], p)
+            row.append(m.corner(p, n, (p[0] / per, arcl / per)))
+        ids.append(row)
+    for i in range(nr - 1):
+        for k in range(nk):
+            a, b, c, d = ids[i][k], ids[i][(k + 1) % nk], ids[i + 1][(k + 1) % nk], ids[i + 1][k]
+            m.tri(a, b, c)
+            m.tri(a, c, d)
+    for ring, sgn in ((rings[0], -1.0), (rings[-1], 1.0)):
+        mid = (ring[0][0], sum(p[1] for p in ring) / nk, sum(p[2] for p in ring) / nk)
+        c0 = m.corner(mid, (sgn, 0, 0), (mid[1] / per, mid[2] / per))
+        ks = [m.corner(p, (sgn, 0, 0), (p[1] / per, p[2] / per)) for p in ring]
+        for k in range(nk):
+            m.tri(c0, ks[k], ks[(k + 1) % nk])
+
+
 def _area(poly):
     return sum(poly[k][0] * poly[(k + 1) % len(poly)][1] - poly[(k + 1) % len(poly)][0] * poly[k][1] for k in range(len(poly))) / 2
 

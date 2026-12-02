@@ -145,7 +145,9 @@ if gd:
             check('wreck %s is a game static' % e, names.get(e) == 'STAT')
     for band in seafinds.KEEPERS:
         for e, _n in band:
-            check('keeper %s is the game\'s' % e, names.get(e) in ('CREA', 'LVLC'))
+            check('keeper %s is the island\'s sharklurk, never a lakelurk' % e, e == 'FOLabSharklurk' and not seafinds.NOT_KEEPERS.search(e))
+    check('nobody roams alone in deep water', seafinds.DEEP_ONES == 0)
+    check('the Flotilla and the harbours are kept off', 'The Flotilla' in seafinds.KEEP_OFF and seafinds.KEEP_OFF['The Flotilla'] >= 6000)
     check('the nest\'s bedroll is the game\'s', names.get(lookouts.NEST[0]) in ('STAT', 'FURN'))
     check('the rim\'s sandbag is the game\'s', names.get(lookouts.RIM_SANDBAG) == 'STAT')
     check('the lifeguard\'s first aid kit is the game\'s', names.get('LootFirstAidKitNV') == 'CONT')

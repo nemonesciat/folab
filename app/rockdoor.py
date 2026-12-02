@@ -25,6 +25,9 @@ FRAME, DOOR = 'CaveExitDoorFrame', 'CaveDoor01'
 DOOR_TURN = math.pi / 2      # (the door at the frame's origin, a quarter turn: four of the game's six)
 PAD_OUT, PAD_HALF = 380.0, 240.0
 BANK, BANK_DEEP = 300.0, 420.0
+# (the bank starts this far behind the frame: land points are 128 apart, and a cell across the frame's line reaches 181 either
+# side of it, so the ground under the frame's foot is all level. At 16, as first made, the land ran 122 up into the doorway)
+BANK_GAP = 192.0
 EASE = 320.0
 SILL = 4.0                   # (the frame and door this much into the pad)
 # (rock, along out, across, sink, turn, scale): in the frame's frame
@@ -143,17 +146,23 @@ class Entrance:
         B.cells.add(ck)
         return o
 
-    def notch(self, x, y, z, ox, oy):
-        """The pad levelled to z in front, the bank raised behind (see the module's docstring)."""
+    def notch(self, x, y, z, ox, oy, ramp=0.0):
+        """The pad levelled to z in front, the bank raised behind (see the module's docstring). ramp: the bank rises over
+        this far back from its start, not in one land step (a wide portal's, tunnel_into_waikiki: in one step the bank's
+        start showed as a sheer sawtooth where it lay across the land grid)."""
         T = self.T
         reach = max(PAD_OUT, BANK_DEEP) + EASE + 200.0
         for gy in range(int((y - reach) // 128), int((y + reach) // 128) + 2):
             for gx in range(int((x - reach) // 128), int((x + reach) // 128) + 2):
                 lx, ly = _local(ox, oy, x, y, gx * 128.0, gy * 128.0)
-                behind = lx < -16.0
-                want = z + BANK if behind else z
+                behind = lx < -BANK_GAP
+                rise = 1.0
+                if behind and ramp > 0:
+                    rise = min(1.0, (-lx - BANK_GAP) / ramp)
+                    rise = rise * rise * (3 - 2 * rise)
+                want = z + BANK * rise if behind else z
                 # (how far outside the box of pad and bank)
-                ax = max(-BANK_DEEP - lx, lx - PAD_OUT, 0.0)
+                ax = max(-(BANK_DEEP + BANK_GAP) - lx, lx - PAD_OUT, 0.0)
                 ay = max(abs(ly) - PAD_HALF - (120.0 if behind else 0.0), 0.0)
                 d = math.hypot(ax, ay)
                 if d >= EASE:
@@ -169,7 +178,7 @@ class Entrance:
                     new = old + max(0.0, want - old) * (1 - u) if behind else want + (old - want) * u
                     f['h'][k] = round(new / cresttrail.STEP) * cresttrail.STEP
 
-    def footprint(self, x, y, ox, oy, back=-BANK_DEEP, out=PAD_OUT, half=PAD_HALF + 120.0):
+    def footprint(self, x, y, ox, oy, back=-(BANK_DEEP + BANK_GAP), out=PAD_OUT, half=PAD_HALF + 120.0):
         return [_world(ox, oy, x, y, a, b) for a, b in ((back, -half), (out, -half), (out, half), (back, half))]
 
     def free(self, x, y, ox, oy):
@@ -296,7 +305,22 @@ class Entrance:
         moves = [{'op': 'move', 'cell': ck, 'ref': rk, 'p': p} for (ck, rk), p in sorted(B.moved.items()) if (ck, rk) not in B.gone]
         rep = dict(self.rep, moved=len(moves), cleared=gone, land_cells=len(lands), missing=sorted(B.rep['missing']),
                    walk=cresttrail.walk_check(B.ground, {'path %d' % i: p for i, p in enumerate(self.lines)}))
-        return lands + moves + B.ops, rep, sorted(B.cells)
+        return __import__('basaltswap').instead(gd, self.pr, lands + moves + B.ops), rep, sorted(B.cells)     # (basalt crags, not red rock)
+
+
+DOORWAY_LEVEL = 12.0             # (the most the ground across the doorway may stand over the sill)
+
+
+def doorway_ground(ground, x, y, z, ox, oy):
+    """How high the ground stands over the sill (x, y, z) anywhere across the doorway and the step in front of it (the frame
+    is 280 across): the highest, which `DOORWAY_LEVEL` must not pass, so the frame's foot isn't in the ground."""
+    worst = -1e9
+    for lx in (-12.0, 0.0, 30.0, 60.0):
+        for ly in range(-140, 141, 20):
+            g = ground.at(*_world(ox, oy, x, y, lx, float(ly)))
+            if g is not None:
+                worst = max(worst, g - z)
+    return worst
 
 
 def arrival(x, y, z, ox, oy, out=170.0):

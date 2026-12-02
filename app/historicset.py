@@ -47,13 +47,16 @@ SHUTTER_BROWN = (118, 84, 54)
 SHEET_STATES = (('louvred', 6), ('glass', 5), ('open', 3), ('gone', 2), ('boarded', 2), ('hanging', 1))
 
 
-def period_sheet(wall=PINK, under=PINK_UNDER, trim=None, kind='arched', bays=8, floors=8, size=1024, seed=900, shutter=SHUTTER_GREEN, grime=0.75):
+def period_sheet(wall=PINK, under=PINK_UNDER, trim=None, kind='arched', bays=8, floors=8, size=1024, seed=900, shutter=SHUTTER_GREEN, grime=0.75, lit=0.0):
     """bays x floors of a historic face on one picture, each bay its own. kind 'arched': a round-headed window in a
     raised surround, a sill; 'sash': a tall window of small panes between two shutters, a lintel over it, a string
     course at each floor; 'bunker': a steel door in a concrete bay, its lintel's shadow. Each bay picks a state (its
     louvred shutters closed, glass whole, shutters open on the dark room, the glass gone, boarded, a shutter hanging
-    off one hinge); paint peels to the coat under it and the render; rain has run down from every sill."""
+    off one hinge); paint peels to the coat under it and the render; rain has run down from every sill. lit: the share of
+    rooms with a light on behind their glass (texwear.facade_sheet's glow)."""
     S = size
+    on, bright = tw.lit_bays(seed, bays, floors, lit) if lit else (None, None)
+    G = [(0, 0, 0)] * (S * S) if lit else None
     cw, ch = S / float(bays), S / float(floors)
     rnd = random.Random(seed)
     picks = [k for k, n in SHEET_STATES for _ in range(n)]
@@ -147,12 +150,20 @@ def period_sheet(wall=PINK, under=PINK_UNDER, trim=None, kind='arched', bays=8, 
                         col = mul(tp.GLASS_DARK, glare * pane[j][i] * (0.85 + 0.3 * glassn.v[p]))
                         col = mix(col, (150, 160, 158), 0.28 * (1 - gv) ** 2)
                         h, g = 0.3, 140
+                        if G is not None and on[j][i]:
+                            k = bright[j][i] * (0.82 + 0.3 * glassn.v[p]) * (1.0 - 0.35 * gv)
+                            G[p] = (tw.WARM[0] * k, tw.WARM[1] * k, tw.WARM[2] * k)
                         if (gu * 3 + gv * 4 + i + j) % 7 < 0.6 and st == 'hanging':
                             col, h, g = mul((18, 18, 17), 1.0), 0.1, 0       # a pane gone
+                            if G is not None:
+                                G[p] = (0, 0, 0)
                 elif st == 'louvred':
                     k = int(gv * 22)
                     col = mul(sh, 0.62 + 0.4 * math.sin((gv * 22 % 1) * math.pi))
                     h, g = 0.35 + 0.3 * math.sin((gv * 22 % 1) * math.pi), 12
+                    if G is not None and on[j][i] and (gv * 22 % 1) < 0.22:
+                        kk = 0.6 * bright[j][i] * (0.8 + 0.3 * glassn.v[p])      # (lamplight between the closed slats)
+                        G[p] = (tw.WARM[0] * kk, tw.WARM[1] * kk, tw.WARM[2] * kk)
                     if k % 12 in lost[j][i]:
                         col, h = mul((20, 19, 17), 1.0), 0.1                     # a slat gone
                     if abs(gu - 0.5) < 0.02:
@@ -173,6 +184,8 @@ def period_sheet(wall=PINK, under=PINK_UNDER, trim=None, kind='arched', bays=8, 
             if crk[p] > 0.05 and gu is None:
                 col, h, depth = mix(col, mul(tw.GRIME, 0.6), crk[p]), 0.45, 1.0
             c.rgb[p], c.ht[p], c.gloss[p] = grade(wr.on(x, y, col, depth)), h, g
+    if G is not None:
+        c.glow = tw.glow_picture(S, G)
     return c
 
 
@@ -290,7 +303,7 @@ NAT_ARCH = (1, 420, 600, 0)
 NAT_WING = (3, 1100, 190, 120)
 
 modelsets.TEXTURES.update({
-    'hist/rh_wall': lambda: period_sheet(PINK, PINK_UNDER, kind='arched', bays=8, floors=8, size=1024, seed=900, shutter=SHUTTER_GREEN),
+    'hist/rh_wall': lambda: period_sheet(PINK, PINK_UNDER, kind='arched', bays=8, floors=8, size=tw.FRONT_SIZE, seed=900, shutter=SHUTTER_GREEN, lit=tw.LIT_LIVED),
     'hist/rh_plain': lambda: tw.render(PINK, under=PINK_UNDER, size=512, seed=901, peel=0.35),
     'hist/rh_tiles': lambda: tw.clay_tiles(size=512, seed=902, colour=(176, 92, 64)),
     'hist/rh_loggia': lambda: arch_board(*RH_LOGGIA, colour=PINK, seed=903),
@@ -298,7 +311,7 @@ modelsets.TEXTURES.update({
     'hist/rh_porch_side': lambda: arch_board(*RH_PORCH_SIDE, colour=PINK, w=512, seed=905),
     'hist/rh_belvedere': lambda: arch_board(*RH_BELVEDERE, colour=PINK, w=512, seed=906),
     'hist/rh_sign': _letters('ROYAL HAWAIIAN', PINK, (120, 40, 44), 907),
-    'hist/mo_wall': lambda: period_sheet(MOANA_WHITE, MOANA_UNDER, trim=(250, 248, 238), kind='sash', bays=8, floors=8, size=1024, seed=920, shutter=SHUTTER_GREEN, grime=0.5),
+    'hist/mo_wall': lambda: period_sheet(MOANA_WHITE, MOANA_UNDER, trim=(250, 248, 238), kind='sash', bays=8, floors=8, size=tw.FRONT_SIZE, seed=920, shutter=SHUTTER_GREEN, grime=0.5, lit=0.6),     # (the Moana's rooms mostly behind louvres: more lit to read lived in)
     'hist/mo_plain': lambda: tw.render(MOANA_WHITE, under=MOANA_UNDER, size=512, seed=921, peel=0.3),
     'hist/mo_column': lambda: fluted(MOANA_WHITE, seed=922),
     'hist/mo_rail': lambda: balustrade(256, MOANA_WHITE, seed=923),

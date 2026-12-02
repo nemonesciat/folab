@@ -37,6 +37,8 @@ for piece in rubbleset._P:
     check(piece + ': one picture sheet', len({t for t in made['textures'] if not t.endswith('_n.dds')}) == 1, made['textures'])
     # (the cost that counts on Waikiki is draws, one a piece; a heap's chunks and lumps are ~1,300 triangles, the game's RubblePile02 five draws)
     check(piece + ': fewer than 1,600 triangles', made['triangles'] < 1600, made['triangles'])
+    # (the user, 22 Nov 2026: "make them closed solids so this is never ever a problem")
+    check(piece + ': closed, no open or inside-out edge', rubbleset.open_edges(back) == 0, rubbleset.open_edges(back))
     if rubbleset.is_road(piece):
         b = made['box']
         check(piece + ': top at the origin, crown as the game\'s', 8 <= b[5] <= 14, b)
@@ -44,11 +46,17 @@ for piece in rubbleset._P:
         # (a far model beside it, or lodobj leaves the roads out of the far view)
         lod = made['mesh'][:-4] + '_lod.nif'
         far = nif.mesh_from_nif(made['files'][lod]) if lod in made['files'] else []
-        check(piece + ': a far model of one shape, a few triangles', len(far) == 1 and len(far[0]['i']) // 3 <= 16,
+        check(piece + ': a far model of one shape, a few triangles', len(far) == 1 and len(far[0]['i']) // 3 <= 32,
               [len(s['i']) // 3 for s in far])
+        check(piece + ': ...closed too', far and rubbleset.open_edges(far) == 0, far and rubbleset.open_edges(far))
         check(piece + ': ...on the road\'s own picture', far and far[0]['tex'].lower().endswith('rubble\\road.dds'), far and far[0]['tex'])
 
 # roads: every point of the surface past the asphalt is under its edge, falling outward
+# the check itself: a sheet has open edges, a box doesn't
+sheet = [{'p': [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0], 'i': [0, 1, 2, 0, 2, 3]}]
+check("open_edges finds a sheet's edges", rubbleset.open_edges(sheet) == 4, rubbleset.open_edges(sheet))
+check('...and a face turned inside out', rubbleset.open_edges([{'p': sheet[0]['p'], 'i': [0, 1, 2, 0, 3, 2]}]) > 0)
+
 for y in (rubbleset.ASPHALT + 5, rubbleset.VERGE, rubbleset.DEEP):
     check('road falls away at %d' % y, rubbleset.across(y) < 0 and rubbleset.across(y + 1) <= rubbleset.across(y))
 

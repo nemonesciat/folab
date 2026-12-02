@@ -38,7 +38,15 @@ TOPICS = {'where': ('FOLabPearlLifeWhere', 'What is this place?'), 'work': ('FOL
 RUN = 0x2000                    # (PKDT's Always Run: never set)
 SERVICES = 0x1                  # (PKDT's Offers Services: the barkeep's day at the bar)
 NO_SLEEP = 0x2                  # (a sandbox's No Sleeping)
-BAR_FROM, BAR_CHEST = 'GSTrudy', 'VendorContainerTrudy'
+BAR_CHEST = 'VendorContainerTrudy'     # (only its frame: the vendor trunk model and the merchant script; never its stock)
+BAR_SERVICES = 0x14             # (AIDT services: food and alcohol)
+BAR_NAME = 'Pearl Bar Stock'
+# what the bar sells: the island's own food and the plain drinks anyone pours (no Mojave food, no Sunset Sarsaparilla, no
+# Atomic Cocktail; the user, 26 Nov 2026: "no Mojave stuff"); (editor ID, type, count); kala is Caps001
+BAR_STOCK = (('Caps90', 'LVLI', 4), ('FOLabItemCoconut', 'ALCH', 4), ('FOLabItemPineapple', 'ALCH', 3),
+             ('FOLabGrilledReefFish', 'ALCH', 4), ('FOLabRawReefFish', 'ALCH', 2), ('FOLabSharkMeat', 'ALCH', 2),
+             ('FOLabRadHoney', 'ALCH', 1), ('WaterPurified', 'ALCH', 6), ('Beer', 'ALCH', 6), ('Whiskey', 'ALCH', 3),
+             ('Wine', 'ALCH', 2), ('Vodka', 'ALCH', 2), ('Scotch', 'ALCH', 1), ('NukaCola', 'ALCH', 2))
 BARTER_GOLD = 400
 REACH = 160.0                   # (walked ground this near a day's target's middle: a bed's or a counter's side)
 CHEST_UNDER = 400
@@ -400,6 +408,42 @@ def _person_key(pr, who, new):
     return PP._mod_key(pr, PP.PEOPLE[who][0], 'NPC_')
 
 
+def _stock_key(gd, pr, edid, tag):
+    """An island item of the mod's own by editor ID, else the game's."""
+    import piratedeal
+    for k, r in pr.records.items():
+        if k.startswith('+') and r.get('type') == tag and recordio.field(r, 'EDID') == edid:
+            return k
+    return gd.key(piratedeal._game(gd, edid, tag))
+
+
+def _stock(gd, pr, chest):
+    """The bar's chest holds BAR_STOCK and is named BAR_NAME (whatever it held before)."""
+    subs = [x for x in chest['subs'] if x['tag'] != 'CNTO']
+    at = next(i for i, x in enumerate(subs) if x['tag'] == 'DATA')
+    rows = [{'tag': 'CNTO', 'label': 'Item', 'kind': 'struct',
+             'fields': [{'name': 'Item', 'code': 'F', 'value': _stock_key(gd, pr, e, t)}, {'name': 'Count', 'code': 'i', 'value': n}]}
+            for e, t, n in BAR_STOCK]
+    chest['subs'] = subs[:at] + rows + subs[at:]
+    recordio.set_field(chest, 'FULL', BAR_NAME, label='Name')
+    return chest
+
+
+def restock(gd, pr):
+    """For a mod that already has the Pearl's people: the bar's chest restocked in place, one Undo."""
+    k = next(k for k, r in pr.records.items() if k.startswith('+') and r.get('type') == 'CONT'
+             and recordio.field(r, 'EDID') == 'FOLabPearlBarChest')
+    import api_characters as ac
+    chest = _stock(gd, pr, json.loads(json.dumps(pr.records[k])))
+    ops = [{'op': 'record', 'key': k, 'record': chest}]
+    bk = next((k2 for k2, r in pr.records.items() if k2.startswith('+') and r.get('type') == 'NPC_'
+               and recordio.field(r, 'EDID') == 'FOLabPearlBarkeep'), None)
+    if bk:
+        rec = json.loads(json.dumps(pr.records[bk]))
+        ac.set_num(rec, 'AIDT', 'Services', BAR_SERVICES)
+        ops.append({'op': 'record', 'key': bk, 'record': rec})
+    return ops, {'made': [k] + ([bk] if bk else []), 'stock': [e for e, _t, _n in BAR_STOCK]}
+
 def apply(pr, gd, P=None):
     import api_quests as aq
     import piratedeal
@@ -436,13 +480,13 @@ def apply(pr, gd, P=None):
         new[who] = record(_new_person(gd, pr, who, faces[who], traders, packs[who]))
     import api_characters as ac
     bk = next(o['record'] for o in out if o['op'] == 'record' and o['key'] == new['barkeep'])
-    trudy = recordio.load(gd, piratedeal._game(gd, BAR_FROM, 'NPC_'))
-    ac.set_num(bk, 'AIDT', 'Services', int(ac.num(trudy, 'AIDT', 'Services')) or 0x14)
+    ac.set_num(bk, 'AIDT', 'Services', BAR_SERVICES)
     ac.set_num(bk, 'ACBS', 'Barter gold', BARTER_GOLD)
     chest = recordio.load(gd, piratedeal._game(gd, BAR_CHEST, 'CONT'))
     chest.pop('copied_from', None)
     chest['src'] = ''
     recordio.set_field(chest, 'EDID', 'FOLabPearlBarChest', label='Editor ID')
+    _stock(gd, pr, chest)
     chest_key = record(chest)
     # the activities' people: their days first, and the scavenger's empty faction out
     for who in ('scav', 'boss', 'dealer', 'deck1', 'deck2'):

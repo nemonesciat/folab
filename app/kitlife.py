@@ -203,7 +203,7 @@ def _spots(plan, pieces, taken):
 
 def live(game, ts, plan, made, items, rng, only=None):
     """Adds what became of the vault to items. Rooms that had something standing on a square keep it: scenes go on free ones."""
-    if 'vault' not in ts.kit.name.lower():
+    if not _ours(ts, plan):
         return
     things = things_of(game)
     if not getattr(plan, 'story', None):
@@ -333,10 +333,23 @@ def lockable(plan, items):
     return out
 
 
+def _ours(ts, plan):
+    """A vault, or a place of any kit whose story is its own (given: the Ridge Bunker's): what scenes, finds and locks are for."""
+    return 'vault' in ts.kit.name.lower() or bool(STORIES.get(getattr(plan, 'story', None), {}).get('given'))
+
+
 def _depth(plan, o, top, low):
-    """How far down a room is, from 0 (where you come in) to 1 (the deepest)."""
+    """How far down a room is, from 0 (where you come in) to 1 (the deepest). A place all on one level: how far in, from the
+    first room's middle to the furthest room's."""
     mine = min(c[2] for c in o['cells'])
-    return max(0.0, (top - mine) / (top - low)) if top > low else 0.0
+    if top > low:
+        return max(0.0, (top - mine) / (top - low))
+    def mid(r):
+        cs = r['cells']
+        return sum(c[0] for c in cs) / len(cs), sum(c[1] for c in cs) / len(cs)
+    first = mid(plan.owners[0])
+    far = max((math.dist(first, mid(r)) for r in plan.rooms()), default=0.0)
+    return math.dist(first, mid(o)) / far if far else 0.0
 
 
 def _level(depth, rng):
@@ -353,7 +366,7 @@ def secure(game, ts, plan, made, items, rng):
     in another room. Only rooms nothing else lies beyond are locked, so nothing is ever shut off but the room itself. The key goes in
     items as '$made' (the key record the ops make first: kitplan.vault). plan.locks says what was done."""
     plan.locks = {'rooms': 0, 'finds': 0, 'key': None, 'shut': []}
-    if 'vault' not in ts.kit.name.lower():
+    if not _ours(ts, plan):
         return
     things = things_of(game)
     levels = [c[2] for c in plan.squares()]

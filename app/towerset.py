@@ -70,10 +70,13 @@ def mosaic(size=512, seed=700, across=32, palette=LAVA_TILES):
 SHAFT_STATES = (('dark', 6), ('sky', 3), ('curtain', 3), ('broken', 2), ('gone', 1), ('boarded', 1))
 
 
-def shaft(size=1024, seed=720, ribs=16, floors=8):
+def shaft(size=1024, seed=720, ribs=16, floors=8, lit=0.0):
     """The tower's rooms between concrete ribs: a rib, then a window a floor tall with a gold spandrel panel over it,
     each of ribs x floors windows its own (dark, the sky in it, curtains, cracked, gone, boarded); rust from the
-    spandrels' bolts, rain from every floor."""
+    spandrels' bolts, rain from every floor. lit: the share of rooms with a light on behind glass still there (the
+    picture then carries `glow`, texwear.facade_sheet's way; the user, 26 Nov 2026: "We need lit windows")."""
+    on, bright = tw.lit_bays(seed, ribs, floors, lit) if lit else (None, None)
+    G = [(0, 0, 0)] * (size * size) if lit else None
     c = Picture(size, size, gloss=30)
     cw, ch = size / float(ribs), size / float(floors)
     rnd = random.Random(seed)
@@ -130,7 +133,14 @@ def shaft(size=1024, seed=720, ribs=16, floors=8):
                         k = int(gu * 3)
                         col = mul(mix(tw.SILVER_WOOD, (150, 128, 96), (k * 0.41) % 1), 0.75 + 0.3 * wr.runs.v[p])
                         h, g = (0.3, 10) if (gu * 3) % 1 < 0.06 else (0.6, 10)
+                    if G is not None and on[j][i] and st in ('dark', 'sky', 'curtain', 'broken'):
+                        k = bright[j][i] * (0.82 + 0.3 * glassn.v[p]) * (1.0 - 0.35 * gv)
+                        if st == 'curtain' and (gu > 0.6 or gu < 0.15):
+                            k *= 0.55
+                        G[p] = (tw.WARM[0] * k, tw.WARM[1] * k, tw.WARM[2] * k)
             c.rgb[p], c.ht[p], c.gloss[p] = grade(wr.on(x, y, col, depth)), h, g
+    if G is not None:
+        c.glow = tw.glow_picture(size, G)
     return c
 
 
@@ -199,7 +209,7 @@ def _signs():
 
 modelsets.TEXTURES.update({
     'resort/kil_mosaic': lambda: mosaic(seed=700),
-    'resort/kil_shaft': lambda: shaft(seed=720),
+    'resort/kil_shaft': lambda: shaft(size=tw.FRONT_SIZE, seed=720, lit=tw.LIT_HOTEL),
     'resort/kil_gold': lambda: gold(seed=740),
     'resort/kil_amber': lambda: amber(seed=760),
     'resort/kil_tiles': lambda: tw.clay_tiles(size=512, seed=770, colour=(132, 40, 28)),

@@ -47,14 +47,14 @@ _DIRS = _directions(RAYS)
 class Grid:
     """The model's faces as little cubes: 2 solid, 1 leaves, 0 air."""
 
-    def __init__(self, shapes):
+    def __init__(self, shapes, cell=None):
         pts = [s['p'] for s in shapes]
         lo = [min(min(p[a::3]) for p in pts) for a in range(3)]
         hi = [max(max(p[a::3]) for p in pts) for a in range(3)]
         lo[2] = min(lo[2], 0.0) - 1.0
         ext = [hi[a] - lo[a] + 2.0 for a in range(3)]
         vol = ext[0] * ext[1] * ext[2]
-        self.cell = max(CELL_LEAST, (vol / CELLS_MOST) ** (1 / 3.0), max(ext) / 600.0)
+        self.cell = max(cell or CELL_LEAST, (vol / CELLS_MOST) ** (1 / 3.0), max(ext) / 600.0)      # (cell: finer, for a small thing)
         c = self.cell
         self.lo = [lo[a] - c for a in range(3)]
         self.n = [int(ext[a] / c) + 3 for a in range(3)]
@@ -153,10 +153,10 @@ def reach_of(shapes):
     return max(40.0, min(520.0, ext * 0.12))
 
 
-def bake(shapes, seed=1, ground=True, dirt=True, reach=None):
+def bake(shapes, seed=1, ground=True, dirt=True, reach=None, cell=None):
     """Puts 'c' (r, g, b, a a corner) on every shape: see the module's docstring. ground: the ground under the model
     (z 0) shuts in what is near it and grime rises from it. Returns the mean shade."""
-    grid = Grid(shapes)
+    grid = Grid(shapes, cell)
     reach = max(reach or reach_of(shapes), grid.cell * 5)
     mottle = _Mottle(seed)
     seen = {}

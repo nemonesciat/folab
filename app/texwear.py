@@ -707,16 +707,39 @@ def glass_curtain(size=256, seed=400, frame=tp.ALUMINIUM, tint=(34, 62, 68), pan
 BAY_KINDS = (('whole', 7), ('curtain', 6), ('cracked', 2), ('gone', 2), ('boarded', 2), ('shutter', 1), ('cooler', 2))
 # A hotel's face picture: eight bays by eight floors, so it repeats only every 2048 units (a 2x2 one read as a pattern
 # from the ground in the game, 16 Nov 2026). The looks over these pictures are tile=FRONT_TILE.
-FRONT_BAYS, FRONT_SIZE, FRONT_TILE = 8, 1024, 2048
+# 2048 a sheet since 26 Nov 2026 (1024 before): 1 px a unit over 2048, where the game's own Strip landmarks are 0.7 to
+# 1.2 (Lucky 38 1.1, the Tops 1.0, the Ultra-Luxe 0.8; measured that day).
+FRONT_BAYS, FRONT_SIZE, FRONT_TILE = 8, 2048, 2048
+WARM = (255, 178, 100)          # (a lit room through glass, at night: lamp and fire light)
+# How many rooms have a light on: the coast's hotels, squatted here and there; an abandoned tower; the court's, lived in.
+LIT_HOTEL, LIT_ABANDONED, LIT_LIVED = 0.13, 0.02, 0.36
 
 
-def facade_sheet(wall=tp.CREAM, front=None, bays=4, floors=4, size=1024, seed=420, kind='lanai', under=None):
+def lit_bays(seed, bays, floors, lit):
+    """Which rooms have a light on: their own draw (the picture's own draws are left as they were), `lit` of them."""
+    rnd = random.Random(seed * 7 + 991)
+    return [[rnd.random() < lit for _ in range(bays)] for _ in range(floors)], \
+           [[rnd.uniform(0.55, 1.0) for _ in range(bays)] for _ in range(floors)]
+
+
+def glow_picture(S, G):
+    g = tp.Canvas(S, S)
+    g.rgb = G
+    return g
+
+
+def facade_sheet(wall=tp.CREAM, front=None, bays=4, floors=4, size=1024, seed=420, kind='lanai', under=None, lit=0.0):
     """bays x floors rooms of a hotel's face on one picture (each square of it one bay of 256 units, one floor).
     kind 'lanai': the floor slab's edge, a glass door set back in the lanai's shadow, a railing or (with `front`) a
     painted panel; 'window': a plain wall with a window in each bay, sill and lintel. Every bay picks its own state
     (whole glass, curtains, cracked, the glass gone, boarded over, a roller shutter down, a cooler in the window);
-    the railings have lost bars and rusted; rain has run down from every slab edge and every sill; the paint peels."""
+    the railings have lost bars and rusted; rain has run down from every slab edge and every sill; the paint peels.
+    lit: the share of rooms with a light on behind glass that's still there; the picture then carries `glow` (its _g):
+    warm through clear glass, dimmer through curtains (the Workshop for the user, 26 Nov 2026: the hotels read at night)."""
     S = size
+    on, bright = lit_bays(seed, bays, floors, lit) if lit else (None, None)
+    G = [(0, 0, 0)] * (S * S) if lit else None
+    gcol = None
     cellw, cellh = S / float(bays), S / float(floors)
     rnd = random.Random(seed)
     picks = [k for k, n in BAY_KINDS for _ in range(n)]
@@ -845,6 +868,12 @@ def facade_sheet(wall=tp.CREAM, front=None, bays=4, floors=4, size=1024, seed=42
                         col, h, g = mul((150, 150, 138), 0.8 + 0.2 * math.sin(gv * 120)), 0.75, 30
                         if gv > 0.76:
                             col = mul(RUST, 0.9)
+                    if G is not None and on[j][i] and st in ('whole', 'curtain', 'cracked'):
+                        k = bright[j][i] * (0.82 + 0.3 * glassn.v[p]) * (1.0 - 0.35 * gv)     # (the lamp low in the room)
+                        if st == 'curtain' and (gu > hi or (gu < lo and one > 0.3)):
+                            k *= 0.55                                                  # through the curtain
+                        G[p] = (WARM[0] * k, WARM[1] * k, WARM[2] * k)
+                        gcol = col
             if kind == 'motel' and 0.68 <= v < 0.72 and 0.53 < u < 0.92:
                 col, h = mul(tp.CONCRETE_WHITE, 0.8), 0.7                        # the window's sill
             if kind == 'lanai':
@@ -864,8 +893,12 @@ def facade_sheet(wall=tp.CREAM, front=None, bays=4, floors=4, size=1024, seed=42
                         col, h, g = mix(mul((70, 72, 70), 0.9), RUST, 0.5 * f), 0.75, 20      # the rail's top
                     elif (x % max(8, int(cellw) // 20)) < 2 and bar not in lost_bars[j][i] and v < 0.97:
                         col, h, g = mix((64, 66, 64), RUST, 0.3 + 0.5 * wr.mid.v[p]), 0.72, 20
+            if G is not None and G[p][0] and col is not gcol:
+                G[p] = (0, 0, 0)                        # (a rail or a panel drawn over the lit glass: it doesn't glow)
             col = wr.on(x, y, col, depth)
             c.rgb[p], c.ht[p], c.gloss[p] = grade(col), h, g
+    if G is not None:
+        c.glow = glow_picture(S, G)
     return c
 
 
@@ -1039,8 +1072,15 @@ def UPGRADE():
     layout (one bay and one floor to a square where the old one was, so the models need no change). Called, not a
     dict, so nothing is drawn until asked."""
     # (eight bays by eight floors to a picture, each room its own: the looks over these tile every FRONT_TILE, as resortset's do)
-    lanai = lambda front, seed: (lambda: facade_sheet(front=front, bays=FRONT_BAYS, floors=FRONT_BAYS, size=FRONT_SIZE, seed=seed))
+    lanai = lambda front, seed, lit=LIT_HOTEL: (lambda: facade_sheet(front=front, bays=FRONT_BAYS, floors=FRONT_BAYS, size=FRONT_SIZE, seed=seed, lit=lit))
     return {
+        # (the ghouls' tower, Kahuna Palms: the same face as 'hotel/lanai', all but dark; only its glow picture is used,
+        # modelsets.GLOW_FOR)
+        'hotel/lanai_ghouls': lanai(None, 60, LIT_ABANDONED),
+        # (the Huáng's hotels on the Waimānalo coast, lived in: the same faces, more rooms lit; their glow alone is used)
+        'hotel/lanai_lived': lanai(None, 60, LIT_LIVED),
+        'hotel/lanai_turquoise_lived': lanai(tp.TURQUOISE, 70, LIT_LIVED),
+        'hotel/lanai_coral_lived': lanai(tp.CORAL, 71, LIT_LIVED),
         'concrete': lambda: concrete(size=256, seed=14, boards=4),
         'metal_white': lambda: steel(tp.WHITE, size=128, seed=15),
         'planks_cream': lambda: wood(tp.CREAM, seed=12, count=8),

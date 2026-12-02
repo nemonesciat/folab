@@ -10,6 +10,14 @@ Japanese, nobody's for now (loot):
   naginata   a curved blade on a long lacquered pole: as the fire axe
   yari       a straight spear head on a long pole, held at the middle: as Dead Money's knife spear (the one long weapon
              of the game that stabs)
+Naits' list (docs/waikiki-weapons-plan.md, 24 Nov 2026): two Japanese uniques, one of each, and more for the Huang:
+  gunto      the shin gunto, the army officer's sword of the 1930s and 40s: a katana's blade in a brown-corded grip, a
+             cherry-blossom guard, a helmet-shaped pommel cap with a ring and a brown and blue tassel: as the Blade of the East
+  tanto      a short dagger with no guard, a plain wooden grip, a brass collar: as the Combat Knife
+  dadao      the big sabre of China's armies in the 1930s: broad, widening, its end cut square, a long two-hand grip and a
+             ring pommel: as the Blade of the West (two-handed)
+  guandao    a heavy crescent blade on a pole, a spike off its back, a dragon-head collar, a red tassel: as the fire axe
+  qiang      the Chinese spear: a leaf head, a red horsehair tassel under it: as Dead Money's knife spear
 
 A blade is lofted from cross-sections along y (`loft`): single-edged ones a wedge, the edge along +x and the spine at -x, the
 curve bending toward the spine; double-edged ones a flat diamond. Lengths are the game weapons' (measured): one-handers
@@ -27,7 +35,14 @@ BLADES = {
     'wakizashi': ('Wakizashi', 'WeapNVMachete', 8.0, 'loot'),
     'naginata': ('Naginata', 'WeapNVFireaxe', 15.0, 'loot'),
     'yari': ('Yari', 'NVDLC01WeapKnifeSpear', 12.0, 'loot'),
+    'gunto': ('Shin Gunto', 'WeapNVLegateSword', 12.0, 'unique'),
+    'tanto': ('Tanto', 'WeapKnifeCombat', 4.0, 'unique'),
+    'dadao': ('Dadao', 'NVDLC04WeapBladeWest', 13.0, 'huang'),
+    'guandao': ('Guandao', 'WeapNVFireaxe', 16.0, 'huang'),
+    'qiang': ('Qiang', 'NVDLC01WeapKnifeSpear', 11.0, 'huang'),
 }
+FIRST_HUANG = ('dao', 'jian')
+NEW = ('gunto', 'tanto', 'dadao', 'guandao', 'qiang')     # (shade baked in: the first six are in Waikiki as they are)           # (what FOLabBladesHuang held when it went into Waikiki, 20 Nov 2026)
 
 
 # ---------- textures ----------
@@ -87,7 +102,63 @@ def lacquer(size=128, seed=304):
     return c
 
 
-clubs.TEXTURES.update({'steel': steel, 'brass': brass, 'wrap': wrap, 'lacquer': lacquer})
+def brownwrap(size=128, seed=305):
+    """The shin gunto's grip: brown cord crossed in diamonds over pale skin."""
+    c = tp.Canvas(size, size)
+    fine = tp.Noise(seed, 64)
+
+    def fn(x, y):
+        u, v = x / float(size), y / float(size)
+        a, b = (u * 4 + v * 8) % 1.0, (u * 4 - v * 8) % 1.0
+        g = fine.at(u * 64, v * 64)
+        if min(abs(a - 0.5), abs(b - 0.5)) > 0.18:
+            return tp._shade((92, 60, 34), 0.85 + 0.3 * g), 0.7
+        return tp._shade((206, 196, 172), 0.8 + 0.2 * g), 0.35
+    c.paint(fn)
+    return c
+
+
+def tassel(size=128, seed=306):
+    """A red horsehair tassel: fine strands along the picture's height, darker in the folds."""
+    c = tp.Canvas(size, size)
+    strand, fold = tp.Noise(seed, 64), tp.Noise(seed + 1, 8)
+
+    def fn(x, y):
+        u, v = x / float(size), y / float(size)
+        g = strand.at(u * 64, v * 2)
+        return tp._shade((168, 26, 24), 0.7 + 0.35 * g + 0.15 * fold.at(u * 8, v * 8)), 0.45 + 0.1 * g
+    c.paint(fn)
+    return c
+
+
+def edgesteel(size=256, seed=307):
+    """A blade's steel that changes only ACROSS the blade, so nothing bands along it (24 Nov 2026: the shin gunto's blade
+    showed bands where `steel` repeated along its length). A blade's u runs across it (0.5 + x * 0.08: the spine ~0.42,
+    the edge ~0.6) and v along it. Dark at the spine, polished grey body, a misty temper line wandering along the blade,
+    the bright ground edge; hair-fine polishing lines running the blade's length."""
+    c = tp.Canvas(size, size)
+    wob, fine = tp.Noise(seed, 4), tp.Noise(seed + 1, 32)
+
+    def fn(x, y):
+        u, v = x / float(size), y / float(size)
+        line = 0.53 + 0.012 * math.sin(2 * math.pi * (v * 6 + 0.8 * wob.at(u * 4, v * 4)))
+        if u < 0.46:
+            col = (120, 124, 130)
+        elif u < line:
+            col = (162, 166, 172)
+        else:
+            col = (206, 208, 214)
+        mist = max(0.0, 1 - abs(u - line) / 0.01)
+        col = tp._mix(col, (226, 228, 232), 0.5 * mist)
+        streak = math.sin(2 * math.pi * (u * 96 + 1.5 * wob.at(u * 4, v * 4)))
+        col = tp._shade(col, 0.95 + 0.04 * streak + 0.03 * fine.at(u * 32, v * 32))
+        return col, 0.5 + 0.01 * streak
+    c.paint(fn)
+    return c
+
+
+clubs.TEXTURES.update({'edgesteel': edgesteel})
+clubs.TEXTURES.update({'steel': steel, 'brass': brass, 'wrap': wrap, 'lacquer': lacquer, 'brownwrap': brownwrap, 'tassel': tassel})
 
 
 # ---------- shapes ----------
@@ -236,7 +307,73 @@ def yari():
     return [blade.shape(), pole.shape(), metal.shape(), tie.shape()]
 
 
-SHAPES = {'dao': dao, 'jian': jian, 'katana': katana, 'wakizashi': wakizashi, 'naginata': naginata, 'yari': yari}
+def gunto():
+    blade, grip, metal, tie = Mesh('edgesteel'), Mesh('brownwrap'), Mesh('brass'), Mesh('tassel')
+    secs, tip = single_edged(3.2, 63.0, lambda f: -1.0, lambda f: 1.25 - 0.2 * f, lambda f: 0.6 - 0.2 * f, curve=2.6, steps=32)
+    loft(blade, secs, tip)
+    lathe(grip, [(-17.4, 0.0, 0.0), (-17.39, 1.3, 1.15), (1.6, 1.25, 1.1), (2.0, 0.0, 0.0)], v_per=0.1)
+    for k in range(5):                                                      # (the cherry-blossom guard: five petals round a disc)
+        a = 2 * math.pi * k / 5
+        petal = Mesh('brass')
+        lathe(petal, [(2.0, 0.0, 0.0), (2.01, 1.2, 1.2), (2.5, 1.2, 1.2), (2.51, 0.0, 0.0)], sides=10, v_per=0.3)
+        at = len(metal.p)
+        metal.p += [(q[0] + 2.0 * math.cos(a), q[1], q[2] + 2.0 * math.sin(a)) for q in petal.p]
+        metal.n += petal.n
+        metal.uv += petal.uv
+        metal.i += [at + j for j in petal.i]
+    guard_disc(metal, 2.0, 2.4, 0.5)
+    lathe(metal, [(2.5, 0.0, 0.0), (2.51, 1.5, 0.9), (3.3, 1.4, 0.8), (3.31, 0.0, 0.0)], v_per=0.3)     # (the collar)
+    lathe(metal, [(-19.2, 0.0, 0.0), (-19.0, 0.9, 0.8), (-18.2, 1.3, 1.15), (-17.4, 1.32, 1.17), (-17.39, 0.0, 0.0)], v_per=0.3)
+    lathe(metal, [(-20.2, 0.0, 0.0), (-20.1, 0.35, 0.35), (-19.2, 0.35, 0.35), (-19.1, 0.0, 0.0)], sides=8, v_per=0.3)   # (its ring)
+    lathe(tie, [(-23.6, 0.0, 0.0), (-23.4, 0.7, 0.7), (-21.0, 0.45, 0.45), (-20.2, 0.3, 0.3), (-20.1, 0.0, 0.0)], sides=10, v_per=0.1)
+    return [blade.shape(), grip.shape(), metal.shape(), tie.shape()]
+
+
+def tanto():
+    blade, grip, metal = Mesh('edgesteel'), Mesh('koa'), Mesh('brass')
+    secs, tip = single_edged(1.8, 15.5, lambda f: -0.6, lambda f: 0.8 - 0.2 * f, lambda f: 0.36 - 0.1 * f, curve=0.4, steps=8)
+    loft(blade, secs, tip)
+    lathe(grip, [(-7.6, 0.0, 0.0), (-7.4, 0.85, 0.62), (0.9, 0.95, 0.68), (1.0, 0.0, 0.0)], v_per=0.12)
+    lathe(metal, [(0.9, 0.0, 0.0), (0.91, 1.0, 0.55), (1.9, 0.9, 0.5), (1.91, 0.0, 0.0)], v_per=0.3)        # (the collar)
+    return [blade.shape(), grip.shape(), metal.shape()]
+
+
+def dadao():
+    blade, grip, metal = Mesh('edgesteel'), Mesh('wrap'), Mesh('brass')
+    secs, _tip = single_edged(3.6, 56.0, lambda f: -1.0, lambda f: 2.0 + 1.8 * f, lambda f: 0.75 - 0.25 * f, curve=0.8, steps=12)
+    loft(blade, secs)                                                       # (its end cut square)
+    lathe(grip, [(-17.0, 0.0, 0.0), (-16.99, 1.2, 1.05), (2.4, 1.15, 1.0), (2.5, 0.0, 0.0)], v_per=0.1)
+    guard_disc(metal, 2.5, 2.8, 0.7)
+    lathe(metal, [(-18.2, 0.0, 0.0), (-18.0, 1.35, 1.2), (-17.0, 1.3, 1.15), (-16.9, 0.0, 0.0)], v_per=0.3)
+    lathe(metal, [(-20.6, 1.6, 0.4), (-20.2, 1.7, 0.45), (-18.8, 1.7, 0.45), (-18.2, 1.0, 0.35)], sides=10, v_per=0.3)   # (the ring)
+    return [blade.shape(), grip.shape(), metal.shape()]
+
+
+def guandao():
+    blade, pole, metal, tie = Mesh('edgesteel'), Mesh('lacquer'), Mesh('brass'), Mesh('tassel')
+    lathe(pole, [(-16.0, 0.0, 0.0), (-15.8, 1.3, 1.3), (35.0, 1.25, 1.25), (35.1, 0.0, 0.0)], v_per=0.04)
+    lathe(metal, [(-18.4, 0.0, 0.0), (-18.2, 0.5, 0.5), (-16.4, 1.45, 1.45), (-15.0, 1.45, 1.45), (-14.9, 0.0, 0.0)], v_per=0.3)
+    lathe(metal, [(34.6, 0.0, 0.0), (34.7, 1.5, 1.5), (36.0, 2.1, 1.9), (37.4, 1.6, 1.5), (37.5, 0.0, 0.0)], v_per=0.3)   # (the dragon's head)
+    lathe(tie, [(31.0, 0.0, 0.0), (31.2, 1.8, 1.8), (33.6, 1.5, 1.5), (34.7, 1.35, 1.35), (34.8, 0.0, 0.0)], sides=12, v_per=0.1)
+    secs, tip = single_edged(37.4, 57.0, lambda f: -1.2, lambda f: 2.4 + 2.2 * f, lambda f: 0.6 - 0.2 * f, curve=4.0, steps=10)
+    loft(blade, secs, tip)
+    box(blade, -3.2, 41.0, -0.3, -1.1, 42.4, 0.3)                           # (the spike off its back)
+    return [blade.shape(), pole.shape(), metal.shape(), tie.shape()]
+
+
+def qiang():
+    blade, pole, metal, tie = Mesh('edgesteel'), Mesh('lacquer'), Mesh('brass'), Mesh('tassel')
+    lathe(pole, [(-48.0, 0.0, 0.0), (-47.8, 1.15, 1.15), (50.0, 1.05, 1.05), (50.1, 0.0, 0.0)], v_per=0.03)
+    lathe(metal, [(-48.6, 0.0, 0.0), (-48.4, 1.3, 1.3), (-47.0, 1.3, 1.3), (-46.9, 0.0, 0.0)], v_per=0.3)
+    lathe(metal, [(50.0, 0.0, 0.0), (50.1, 1.2, 1.2), (52.6, 0.8, 0.8), (52.7, 0.0, 0.0)], v_per=0.3)
+    lathe(tie, [(47.0, 0.0, 0.0), (47.2, 2.4, 2.4), (49.4, 1.5, 1.5), (50.6, 1.0, 1.0), (50.7, 0.0, 0.0)], sides=14, v_per=0.1)
+    secs = double_edged(52.6, 61.0, lambda f: 1.1 + 0.5 * math.sin(math.pi * min(1.0, f * 1.4)), lambda f: 0.6 - 0.2 * f, steps=7)
+    loft(blade, secs, (0.0, 65.0, 0.0))
+    return [blade.shape(), pole.shape(), metal.shape(), tie.shape()]
+
+
+SHAPES = {'dao': dao, 'jian': jian, 'katana': katana, 'wakizashi': wakizashi, 'naginata': naginata, 'yari': yari,
+          'gunto': gunto, 'tanto': tanto, 'dadao': dadao, 'guandao': guandao, 'qiang': qiang}
 
 
 def build(name):
@@ -244,6 +381,9 @@ def build(name):
     import nifmake
     shown, base, mass, _who = BLADES[name]
     shapes = SHAPES[name]()
+    if name in NEW:
+        import gunmake
+        gunmake.bake_shade(shapes, seed=sum(name.encode()))
     nif = nifmake.build_held('FOLab%s' % name.capitalize(), shapes, mass=mass, material='metal')
     mesh = 'meshes\\folab\\weapons\\%s.nif' % name
     files = {mesh: nif}
@@ -265,9 +405,10 @@ HUANG_SHARE = 0.4               # (of their finds, how many hold one of their bl
 JAPANESE_FINDS = 12             # (of the loot's hard-band finds, how many hold a Japanese blade)
 
 
-def huang_finds(gd, pr, world, seed=37):
+def huang_finds(gd, pr, world, seed=37, area=None):
     """Finds against the settlers' own buildings (halls, screen walls, gates, the freighter's side): their stores, unlocked
-    (their land, nobody's to own until their people are in). Returns (lootplace.Plan with the ops, counts)."""
+    (their land, nobody's to own until their people are in). area(x, y): only buildings where it's true (the north's
+    towns, laid after Waimanalo's had theirs). Returns (lootplace.Plan with the ops, counts)."""
     import collections
     import lootplace
     import settleup
@@ -283,7 +424,7 @@ def huang_finds(gd, pr, world, seed=37):
         ck = gd.key(c)
         for rk, r in sorted((pr.cells.get(ck) or {}).get('refs', {}).items()):
             b, p = r.get('base'), r.get('p')
-            if not b or not p or r.get('removed'):
+            if not b or not p or r.get('removed') or (area and not area(p[0], p[1])):
                 continue
             e = settleup._edid(gd, pr, b)
             want = HUANG_ANCHORS.get(e)

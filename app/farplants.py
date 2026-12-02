@@ -145,6 +145,7 @@ def _vines(lumps, tex, normal, seed):
             for i in range(SIDES):
                 v = base + j * (SIDES + 1) + i
                 I += [v, v + SIDES + 1, v + 1, v + 1, v + SIDES + 1, v + SIDES + 2]
+        _ends(P, N, UV, I, [base, base + SEG * (SIDES + 1)], SIDES, (0.0, 0.0, -1.0))
     if not P:
         return None
     return {'p': P, 'n': N, 'uv': UV, 'i': I, 'tex': tex, 'normal': normal, 'gloss': 10.0, 'alpha': False, 'glow': '', 'glow_mult': 1.0}
@@ -166,9 +167,37 @@ def _tube(a, b, r0, r1, tex, normal, sides=5):
             P += [p[0] + ox * r, p[1] + oy * r, p[2] + oz * r]
             N += [ox, oy, oz]
             UV += [q / sides, e * L / 256.0]
-    for q in range(sides):
-        I += [q, q + sides + 1, q + 1, q + 1, q + sides + 1, q + sides + 2]
+    for q in range(sides):                      # (facing out: they faced in, so a far trunk showed its far side, 22 Nov)
+        I += [q, q + 1, q + sides + 1, q + 1, q + sides + 2, q + sides + 1]
+    _ends(P, N, UV, I, [0, sides + 1], sides, (ax, ay, az))
     return {'p': P, 'n': N, 'uv': UV, 'i': I, 'tex': tex, 'normal': normal, 'gloss': 10.0, 'alpha': False, 'glow': '', 'glow_mult': 1.0}
+
+
+FAR_ENDS = False        # (the user hates things missing in the distance more: far models stay lean, 22 Nov 2026)
+
+
+def _ends(P, N, UV, I, rings, sides, along):
+    """A tube's two ends closed, each a fan about its ring's middle (rings: where the first and last rings' corners start,
+    each sides + 1 round, the last the first again; along: the tube's way from the first to the last). Every model of
+    FOLab's whole, far ones too: the user, 22 Nov 2026. Off (`FAR_ENDS`): from afar nobody sees a trunk's foot or a
+    bough's end in its crown, and tens of thousands of far trees each a few triangles more filled the distant blocks."""
+    if not FAR_ENDS:
+        return
+    for e, s0 in enumerate((rings[0], rings[-1])):
+        ring = [P[3 * (s0 + q):3 * (s0 + q) + 3] for q in range(sides)]
+        mid = [sum(p[k] for p in ring) / sides for k in range(3)]
+        out = [-v for v in along] if e == 0 else list(along)
+        c = len(P) // 3
+        P += mid
+        N += out
+        UV += [0.5, UV[2 * s0 + 1]]
+        for q in range(sides):
+            a, b = s0 + q, s0 + q + 1
+            pa, pb = P[3 * a:3 * a + 3], P[3 * b:3 * b + 3]
+            f = [(pa[1] - mid[1]) * (pb[2] - mid[2]) - (pa[2] - mid[2]) * (pb[1] - mid[1]),
+                 (pa[2] - mid[2]) * (pb[0] - mid[0]) - (pa[0] - mid[0]) * (pb[2] - mid[2]),
+                 (pa[0] - mid[0]) * (pb[1] - mid[1]) - (pa[1] - mid[1]) * (pb[0] - mid[0])]
+            I += [c, a, b] if sum(f[k] * out[k] for k in range(3)) > 0 else [c, b, a]
 
 
 def far_model(gd, model):
@@ -282,7 +311,8 @@ def _fronds(cx, cy, cz, reach, tex, normal):
         for j in range(SEG):
             for i in range(SIDES):
                 v = base + j * (SIDES + 1) + i
-                I += [v, v + SIDES + 1, v + 1, v + 1, v + SIDES + 1, v + SIDES + 2]
+                I += [v, v + 1, v + SIDES + 1, v + 1, v + SIDES + 2, v + SIDES + 1]     # (out: they faced in, 22 Nov)
+        _ends(P, N, UV, I, [base, base + SEG * (SIDES + 1)], SIDES, (math.cos(a), math.sin(a), 0.0))
     return {'p': P, 'n': N, 'uv': UV, 'i': I, 'tex': tex, 'normal': normal, 'gloss': 10.0, 'alpha': False, 'glow': '', 'glow_mult': 1.0}
 
 

@@ -102,6 +102,36 @@ import texwear  # noqa: E402
 TEXTURES.update({k: v for k, v in texwear.UPGRADE().items() if not k.startswith('coast/')})
 
 
+def tiled(name, n=4):
+    """A picture of n x n repeats of another, at that one's size (each pixel the mean of the n x n it stands for): what a
+    far model lays where the near model repeats a small picture many times. The far versions may repeat a picture at most
+    FAR_REPEAT times across a face, so the Pink Pearl's 11 round-headed bays read from afar as 3 or 4 big ones, and the
+    switch to the near model jumped (the user, 25 Nov 2026: "1-0 windows (far texture) to many windows (close up)")."""
+    def draw():
+        import texpaint
+        src = TEXTURES[name]()
+        w, h = src.w, src.h
+        out = texpaint.Canvas(w, h)
+        rgb, ht = [], []
+        for y in range(h):
+            for x in range(w):
+                acc, hh = [0.0, 0.0, 0.0], 0.0
+                for j in range(n):
+                    for i in range(n):
+                        k = ((y * n + j) % h) * w + (x * n + i) % w
+                        c = src.rgb[k]
+                        acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2]
+                        hh += src.ht[k]
+                rgb.append((acc[0] / (n * n), acc[1] / (n * n), acc[2] / (n * n)))
+                ht.append(hh / (n * n))
+        out.rgb, out.ht = rgb, ht
+        return out
+    return draw
+
+
+TEXTURES['hotel/arch_x4'] = tiled('hotel/arch', 4)
+
+
 def tex_path(name, normal=False):
     """Where a texture goes: in the beach set's folder, or for 'jungle/canopy' and the like in that set's."""
     folder, _s, name = name.rpartition('/')
@@ -520,7 +550,7 @@ def _hotel_looks():
     return {
         # (the lanai pictures are eight bays by eight floors, each room its own: texwear.facade_sheet, FRONT_TILE)
         'lanai': look('hotel/lanai', tile=2048, far='hotel/far_cream'), 'lanai_t': look('hotel/lanai_turquoise', tile=2048, far='hotel/far_turquoise'),
-        'lanai_c': look('hotel/lanai_coral', tile=2048, far='hotel/far_coral'), 'arch': look('hotel/arch', tile=256, far='hotel/far_pink'),
+        'lanai_c': look('hotel/lanai_coral', tile=2048, far='hotel/far_coral'), 'arch': look('hotel/arch', tile=256, far='hotel/far_pink', far_tile=('hotel/arch_x4', 1024)),
         'pink': look('hotel/stucco_pink', tile=512, far='hotel/far_plain_pink'), 'white': look('hotel/stucco_white', tile=512, far='hotel/far_plain_white'),
         'blocks': look('hotel/blocks', tile=128), 'lava': look('hotel/lava', tile=300, far='hotel/far_plain_lava'),
         'shop': look('hotel/shopfront', tile=300, far='hotel/far_plain_glass'), 'slab': look('hotel/stucco_white', tile=512),
@@ -711,6 +741,11 @@ def far_of(desc):
                 reach[n] = max(reach.get(n, 0.0), ext)
     looks = {}
     for k, v in desc['looks'].items():
+        if v.get('far_tile'):
+            # (the near picture's repeats baked n x n into one: the same bays at the same size within FAR_REPEAT)
+            fname, ftile = v['far_tile']
+            looks[k] = dict({f: v[f] for f in ('region', 'turned') if f in v}, tex=tex_path(fname), normal=tex_path(fname, True), tile=ftile)
+            continue
         if v.get('far') and v.get('far_keep'):
             looks[k] = dict({f: v[f] for f in ('region', 'turned') if f in v}, tex=tex_path(v['far']), normal=tex_path(v['far'], True))
             continue
@@ -719,10 +754,89 @@ def far_of(desc):
             # (one repeat kept for a face whose picture starts part way through one: a round cap's is laid from its middle)
             looks[k]['tile'] = max(float(v['tile']), reach.get(k, 0.0) / (FAR_REPEAT - 1))
     # (masses only: no rounded edges or baked shade, which the distant blocks' one picture can't hold)
-    return {'name': desc['name'] + 'Far', 'looks': looks, 'parts': parts, 'bevel': 0, 'shade': False}
+    # ('far': faces nobody sees from afar stay left out (modelmake `lean`): drawn whole, the far models came to 17 in 100
+    # more triangles and the distant blocks left 7,289 small far things out instead of 3,506, 22 Nov 2026)
+    return {'name': desc['name'] + 'Far', 'looks': looks, 'parts': parts, 'bevel': 0, 'shade': False, 'far': True}
 
 
 FAR_REPEAT = 4          # (lodobj.MAX_REPEAT)
+
+# A piece nobody marked anything 'far' on gets a far model of its own biggest parts when it is big enough to be seen past
+# the loaded cells (the user, 24 Nov 2026: "all missing things need far off versions so there arent gaps in the
+# exploration experience"): AUTO_TALL high, or AUTO_WIDE across and AUTO_LOW high, and not a thin thing (a clothesline, a
+# string of lights: under AUTO_THIN through both ways across). Unlike far_of's, drawn closed: every part a whole solid.
+AUTO_TALL = 200.0
+AUTO_WIDE, AUTO_LOW = 500.0, 150.0      # (not rubbleset's edging, 123 high along a road)
+AUTO_THIN = 60.0
+AUTO_SHARE = 0.15       # (its triangles at most this share of the piece's own, and never more than AUTO_MOST)
+AUTO_LEAST, AUTO_MOST = 24, 320
+AUTO_SIDES = 6          # (a round part's sides, far off)
+# Pieces whose far model farmake makes from the mesh (triangles it may take): rubble heaps, whose ring and skirt close
+# only together, and lava rocks, small as made but stood scaled up to cliffs
+FAR_HULL = {'heap_a': 48, 'heap_b': 48, 'heap_c': 48, 'heap_d': 48, 'heap_low_a': 36, 'heap_low_b': 36, 'heap_low_c': 36,
+            'lava_rock_a': 40, 'lava_rock_b': 40, 'lava_rock_c': 40, 'lava_boulder': 40}
+_AUTO_SHAPES = ('box', 'slab', 'cylinder', 'cone', 'ball', 'hull', 'field', 'solid')
+
+
+def _part_size(p):
+    """(longest, thinnest) of a part, in its own units scaled: what it shows from afar and how thin it is."""
+    sc = [abs(v) for v in p.get('scale', (1, 1, 1))]
+    if p['shape'] in ('box', 'slab'):
+        d = [p['size'][k] * sc[k] for k in range(3)]
+    elif p['shape'] in ('cylinder', 'cone'):
+        r = max(float(p.get('r', 0)), float(p.get('r2', p.get('r', 0))))
+        d = [2 * r * sc[0], 2 * r * sc[1], float(p.get('h', 0)) * sc[2]]
+    elif p['shape'] == 'ball':
+        d = [2 * float(p['r']) * s for s in sc]
+    else:
+        return None
+    return max(d), sorted(d)[1]
+
+
+def auto_far(desc, box, triangles):
+    """A far model made of a piece's own parts (`AUTO_*`), or None when the piece is small, thin, see-through or has
+    nothing solid enough to show. box: the made model's [x1, y1, z1, x2, y2, z2]; triangles: its own count."""
+    sx, sy, sz = box[3] - box[0], box[4] - box[1], box[5] - box[2]
+    if not (sz >= AUTO_TALL or (max(sx, sy) >= AUTO_WIDE and sz >= AUTO_LOW)) or min(sx, sy) < AUTO_THIN:
+        return None
+    looks = desc['looks']
+    ext = max(sx, sy, sz)
+    cand = []
+    for p in desc['parts']:
+        if p.get('far_only') or p.get('shape') not in _AUTO_SHAPES or p.get('look') is None:
+            continue
+        if any((looks.get(n) or {}).get('alpha') for n in (p.get('look'), p.get('cap_look'))):
+            continue
+        q = dict(p, solid=False, far=True, bevel=0)
+        if q['shape'] in ('cylinder', 'cone'):
+            q['sides'] = min(int(q.get('sides', 12)), AUTO_SIDES)
+        size = _part_size(q)
+        if size is not None and size[0] < 0.08 * ext:
+            continue
+        mesh = modelmake._Mesh(looks, None, 0)
+        try:
+            modelmake._SHAPES[q['shape']](mesh, q, modelmake._Place(q))
+        except Exception:
+            continue
+        n = sum(len(s['i']) // 3 for s in mesh.by_look.values())
+        if not n:
+            continue
+        # (what shows from afar is a part's face: its two biggest sizes. By length times thickness the shanties' wall
+        # panels came last and were left out, their floors seen through)
+        cand.append(((size[0] * size[1]) if size else ext * ext * 0.25, n, q))
+    budget = max(AUTO_LEAST, min(AUTO_MOST, int(triangles * AUTO_SHARE)))
+    cand.sort(key=lambda c: -c[0])
+    parts, used = [], 0
+    for _v, n, q in cand:
+        if used + n > budget:
+            continue
+        parts.append(q)
+        used += n
+    if not parts:
+        return None
+    far = far_of(dict(desc, parts=parts))
+    far['far'] = False                          # (closed: drawn whole, its own parts' every face)
+    return far
 
 
 def combine(name, items):
@@ -1300,6 +1414,32 @@ RIM_ALSO = ('bamboo/fringe', 'restyle/fringe')     # (thatch fringes: a solid to
 _glows = {}             # texture name -> its glow picture's DDS, for the pictures that have one (signpaint)
 
 
+# Lit windows (26 Nov 2026, the Workshop for the user: the hotels read at night on the skyline): a hotel's face picture
+# that carries a glow (texwear.facade_sheet, historicset.period_sheet with `lit`) lights the looks over it, one shape as
+# before. GLOW_FOR gives a piece another picture's glow for the same face: the ghouls' tower is all but dark.
+WINDOW_GLOWS = ('hotel/lanai', 'hotel/lanai_turquoise', 'hotel/lanai_coral', 'resort/lanai_seafoam', 'resort/lanai_open',
+                'resort/window_peach', 'resort/window_cream', 'resort/motel', 'hist/rh_wall', 'hist/mo_wall', 'resort/kil_shaft')
+GLOW_FOR = {('kahuna_palms', 'hotel/lanai'): 'hotel/lanai_ghouls', ('kahuna_palms_open', 'hotel/lanai'): 'hotel/lanai_ghouls',
+            # (the Huáng's: Blue Lagoon, Hale Malia Terraces, Moana Kai, Tradewinds Motor Lodge, lived in as the court's)
+            ('moana_kai', 'hotel/lanai'): 'hotel/lanai_lived', ('moana_kai', 'hotel/lanai_coral'): 'hotel/lanai_coral_lived',
+            ('blue_lagoon', 'hotel/lanai_coral'): 'hotel/lanai_coral_lived', ('blue_lagoon', 'hotel/lanai_turquoise'): 'hotel/lanai_turquoise_lived',
+            ('hale_malia', 'hotel/lanai_coral'): 'hotel/lanai_coral_lived', ('tradewinds_lodge', 'resort/motel'): 'resort/motel_lived',
+            ('coral_crescent', 'resort/window_cream'): 'resort/window_cream_busy', ('coral_crescent', 'resort/lanai_open'): 'resort/lanai_open_busy'}
+WINDOW_MULT = 1.0
+
+
+def lit_windows(piece, desc):
+    by_tex = {tex_path(n): n for n in WINDOW_GLOWS}
+    looks, changed = dict(desc['looks']), False
+    for k, lk in looks.items():
+        name = by_tex.get(lk.get('tex'))
+        if name and not lk.get('glow'):
+            src = GLOW_FOR.get((piece, name), name)
+            looks[k] = dict(lk, glow=glow_path(src), glow_mult=WINDOW_MULT)
+            changed = True
+    return dict(desc, looks=looks) if changed else desc
+
+
 def glow_file(name):
     texture_files(name)
     return _glows.get(name)
@@ -1350,6 +1490,143 @@ def drawn_fires(desc):
     return dict(desc, parts=parts, looks={k: v for k, v in looks.items() if k in used or not _is_flame(v)}), spots
 
 
+# Footings (22 Nov 2026: the Blue Lagoon stood on its origin with daylight under it where the ground fell away; the user:
+# "its not supposed to have any gap"): every building and walled piece goes on down into the ground, each part that
+# stands on the piece's floor carried FOOT_DOWN further, closed, in its own look, drawn only (collision, doors and frames
+# as they were). Sets of things that stand on ground, not on floors or decks: never an interior's pieces.
+FOOT_SETS = {'hotel', 'resort', 'coast', 'settler', 'restyle', 'waikiki', 'bamboo'}
+FOOT_ALSO = {'kiosk'}
+FOOT_NOT = {'wreck', 'sampan'}
+FOOT_DOWN = 200.0           # (at the least; a wide building further, FOOT_SHARE of its longest side, up to FOOT_MOST)
+FOOT_SHARE = 0.15
+FOOT_MOST = 500.0
+FOOT_WIDE = 300.0           # (a piece this long one way or more, and FOOT_TALL high: a building, a wall, a fence)
+FOOT_TALL = 120.0
+FOOT_DEEP = -60.0           # (a piece already going this far down, a pier's legs, a groin, is left)
+FOOT_ON = 8.0               # (a part counts as on the floor with its foot within this of the piece's lowest part)
+FOOT_LIFT = 120.0           # (a big part, FOOT_WIDE across, counts with its foot this far over the floor where nothing on the
+                            # floor is under it: the Blue Lagoon's wings start 36 over its deck and reach past it, and hung in
+                            # the air, 23 Nov 2026; the user: "a building would not hover like this on its wings")
+FOOT_LIFT_PIECES = {'blue_lagoon'}
+FOOT_PLINTH = 100.0         # (a raised block's foundation stands out this far past everything it carries: the user, 23 Nov
+                            # 2026, "expand the foundation to support the whole thing", 1 or 2 metres)   # (only these so far: pieces the user has seen right stay as they are)
+
+
+def _floor_of(desc):
+    """(lowest, (x0, y0, x1, y1)) of a description's drawn parts, quickly (no shade, no cuts)."""
+    mesh = modelmake._parts(desc, None, desc.get('bevel', 'auto'))
+    pts = [s['p'] for s in mesh.by_look.values()]
+    if not pts:
+        return None
+    return (min(min(p[2::3]) for p in pts), (min(min(p[0::3]) for p in pts), min(min(p[1::3]) for p in pts),
+                                              max(max(p[0::3]) for p in pts), max(max(p[1::3]) for p in pts)))
+
+
+def _plan_of(p):
+    """A part's outline seen from above, in the piece's frame: [(x, y)] (a box's four corners, a round part's ring)."""
+    at = [float(v) for v in p.get('at', (0, 0, 0))]
+    sc = [float(v) for v in p.get('scale', (1, 1, 1))]
+    t = math.radians(float((p.get('turn') or (0, 0, 0))[2]))
+    c, s_ = math.cos(t), math.sin(t)
+    if p['shape'] in ('box', 'slab'):
+        hx, hy = float(p['size'][0]) * sc[0] / 2, float(p['size'][1]) * sc[1] / 2
+        pts = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy), (0, -hy), (0, hy), (-hx, 0), (hx, 0)]
+    else:
+        r = float(p.get('r', 0))
+        pts = [(r * math.cos(k * math.pi / 6) * sc[0], r * math.sin(k * math.pi / 6) * sc[1]) for k in range(12)]
+    return [(at[0] + x * c - y * s_, at[1] + x * s_ + y * c) for x, y in pts]
+
+
+def _inside_plan(pt, p):
+    """pt within part p's outline seen from above (a box turned about z, or a round part)."""
+    at = [float(v) for v in p.get('at', (0, 0, 0))]
+    sc = [float(v) for v in p.get('scale', (1, 1, 1))]
+    dx, dy = pt[0] - at[0], pt[1] - at[1]
+    if p['shape'] in ('box', 'slab'):
+        t = math.radians(float((p.get('turn') or (0, 0, 0))[2]))
+        lx, ly = dx * math.cos(t) + dy * math.sin(t), -dx * math.sin(t) + dy * math.cos(t)
+        return abs(lx) <= float(p['size'][0]) * sc[0] / 2 + 1 and abs(ly) <= float(p['size'][1]) * sc[1] / 2 + 1
+    r = float(p.get('r', 0))
+    return (dx / max(sc[0], 1e-6)) ** 2 + (dy / max(sc[1], 1e-6)) ** 2 <= (r + 1) ** 2
+
+
+def _over_floor(p, floor_parts):
+    """Every corner and edge-middle of a raised part has something standing on the floor under it."""
+    return all(any(_inside_plan(pt, q) for q in floor_parts) for pt in _plan_of(p))
+
+
+def footed(piece, desc):
+    """The description with its footings, or as it was for a piece that has none (`FOOT_SETS`)."""
+    what = PIECES.get(piece) or {}
+    if piece in FOOT_NOT or (what.get('set') not in FOOT_SETS and piece not in FOOT_ALSO) or not desc.get('ground', True):
+        return desc
+    fl = _floor_of(desc)
+    if fl is None:
+        return desc
+    lowest, (x0, y0, x1, y1) = fl
+    if lowest < FOOT_DEEP or max(x1 - x0, y1 - y0) < FOOT_WIDE:
+        return desc
+    tall = max(max(s['p'][2::3]) for s in modelmake._parts(desc, None, desc.get('bevel', 'auto')).by_look.values()) - lowest
+    if tall < FOOT_TALL:
+        return desc
+    down = min(FOOT_MOST, max(FOOT_DOWN, FOOT_SHARE * max(x1 - x0, y1 - y0)))
+    looks = desc['looks']
+    plain = lambda lk: lk is not None and lk in looks and not looks[lk].get('alpha') and not looks[lk].get('glow')
+    floor_parts = [q for q in desc['parts'] if q.get('shape') in ('box', 'slab', 'cylinder', 'cone') and not q.get('far_only')
+                   and float((q.get('at') or (0, 0, 0))[2]) <= lowest + FOOT_ON]
+    feet = []
+    for p in desc['parts']:
+        if p.get('far_only') or p.get('shape') not in ('box', 'slab', 'cylinder', 'cone'):
+            continue
+        turn = [float(v) for v in p.get('turn', (0, 0, 0))]
+        sc = [float(v) for v in p.get('scale', (1, 1, 1))]
+        if abs(turn[0]) > 0.01 or abs(turn[1]) > 0.01 or sc[2] <= 0:
+            continue                            # (tilted or upside down: it doesn't stand on its foot)
+        at = [float(v) for v in p.get('at', (0, 0, 0))]
+        if p['shape'] in ('box', 'slab'):
+            across = max(float(p['size'][0]) * sc[0], float(p['size'][1]) * sc[1])
+        else:
+            across = 2 * float(p.get('r', 0)) * max(sc[0], sc[1])
+        if at[2] > lowest + FOOT_ON and (piece not in FOOT_LIFT_PIECES or at[2] > lowest + FOOT_LIFT or across < FOOT_WIDE
+                                         or _over_floor(p, floor_parts)):
+            continue                            # (a raised part gets one only where nothing on the floor is under it)
+        reach = down + (at[2] - lowest)         # (from its own foot down to FOOT_DOWN under the piece's lowest)
+        if p['shape'] in ('box', 'slab'):
+            faces = p.get('faces', {})
+            lk = next((v for v in (p.get('look'), faces.get('left'), faces.get('front')) if plain(v)), None)   # (its plain wall first: not a lanai or shop front underground)
+            if at[2] > lowest + FOOT_ON and floor_parts and plain(floor_parts[0].get('look')):
+                lk = floor_parts[0]['look']     # (a raised part's foundation in the platform's own stone: the user, 23 Nov 2026)
+            if lk is None:
+                continue
+            x, y, _z = (float(v) for v in p['size'])
+            if at[2] > lowest + FOOT_ON:
+                # (a raised block's foundation takes in everything it carries round it: the floors' slabs over the
+                #  balconies and the fins between them reach past its walls; 23 Nov 2026 the user saw them overhang it)
+                for q in desc['parts']:
+                    if q.get('shape') not in ('box', 'slab') or q is p:
+                        continue
+                    qa = [float(v) for v in q.get('at', (0, 0, 0))]
+                    qt = [float(v) for v in q.get('turn', (0, 0, 0))]
+                    if abs(qa[0] - at[0]) < 1 and abs(qa[1] - at[1]) < 1 and abs(qt[2] - turn[2]) < 0.01:
+                        x, y = max(x, float(q['size'][0])), max(y, float(q['size'][1]))
+                x, y = x + 2 * FOOT_PLINTH, y + 2 * FOOT_PLINTH     # (a plinth wider than it all round, as the platform is)
+            lifted = at[2] > lowest + FOOT_ON
+            feet.append({'shape': 'box', 'size': [x, y, reach / sc[2] + 2.0], 'scale': sc, 'turn': turn,
+                         'at': [at[0], at[1], at[2] - reach], 'look': lk, 'bevel': 0,
+                         'solid': lifted, 'material': 'stone'})   # (a raised block's plinth is stood on: solid, the user, 23 Nov 2026)
+        else:
+            lk = p.get('look')
+            r = float(p['r'])
+            if not plain(lk) or r <= 0:
+                continue
+            feet.append({'shape': 'cylinder', 'r': r, 'r2': r, 'h': reach / sc[2] + 2.0, 'sides': p.get('sides', 12),
+                         'phase': p.get('phase', 0.0), 'scale': sc, 'turn': turn, 'at': [at[0], at[1], at[2] - reach],
+                         'look': lk, 'bevel': 0, 'solid': False})
+    if not feet:
+        return desc
+    return dict(desc, parts=list(desc['parts']) + feet, footed=lowest)
+
+
 def fires_of(piece):
     """Where the game's fire burns on a piece (`drawn_fires`), in its frame."""
     _all_sets()
@@ -1362,12 +1639,32 @@ def build(piece):
     _all_sets()                                 # (the signs' own pictures and glows, signsheets, are put in by it)
     what = PIECES[piece]
     desc, made_fires = drawn_fires(what['describe']())
+    bare = desc                                 # (the far model goes without footings: underground, and every far
+    desc = footed(piece, desc)                  # triangle counts against the distant blocks' room, 22 Nov 2026)
+    desc = lit_windows(piece, desc)
     made = modelmake.make(desc)
+    if 'footed' in desc:                        # (its bounds as the piece stands, not its footings: things seat by them)
+        made['box'][2] = max(made['box'][2], math.floor(desc['footed']))
     made['fires'] = made_fires
     made['mesh'] ='meshes\\folab\\%s\\%s.nif' % (what['set'], what['file'])
     files = {made['mesh']: made['nif']}
-    far = far_of(desc)
-    if far:                                     # (beside the model, as the game keeps its own: lodobj looks for it there)
+    far = far_of(bare)
+    hull = None
+    if far is None and piece in FAR_HULL:       # (parts that close only together, or small until scaled up: farmake)
+        import farmake
+        by_path = {}
+        for name in list(TEXTURES):
+            by_path[tex_path(name).lower()] = name
+        read = lambda p: texture_files(by_path[p.lower()])[0] if p and p.lower() in by_path else None
+        hull = farmake.make(desc['name'], made['shapes'], read, FAR_HULL[piece])
+    elif far is None and not what.get('no_far'):  # (nothing marked: its own biggest parts, if it is big enough, auto_far)
+        far = auto_far(bare, made['box'], made['triangles'])
+    if hull:
+        import farmake
+        made['far'] = hull
+        files[made['mesh'][:-4] + '_lod.nif'] = hull['nif']
+        files.update(farmake.palette_files())
+    elif far:                                   # (beside the model, as the game keeps its own: lodobj looks for it there)
         made['far'] = modelmake.make(far)
         files[made['mesh'][:-4] + '_lod.nif'] = made['far']['nif']
         made['textures'] = sorted(set(made['textures']) | set(made['far']['textures']))
@@ -1384,6 +1681,8 @@ def build(piece):
             if data is None:
                 raise ValueError('%s names a glow picture no sign draws: %s' % (piece, gp))
             files[gp] = data
+    if hull:
+        made['textures'] = sorted(set(made['textures']) | set(hull['textures']))
     missing = [t for t in made['textures'] if t not in files]
     if missing:
         raise ValueError('%s names textures the set doesn\'t draw: %s' % (piece, ', '.join(missing)))
@@ -1456,7 +1755,7 @@ def distant_ops(pr):
         key = record_of(pr, piece)
         if not key or pr.records[key].get('flags', 0) & VWD:
             continue
-        if far_of(what['describe']()) is None:
+        if far_of(what['describe']()) is None and not build(piece).get('far'):
             continue
         rec = copy.deepcopy(pr.records[key])
         rec['flags'] = rec.get('flags', 0) | VWD
@@ -1502,9 +1801,11 @@ def _all_sets():
     import treevillage  # noqa: F401
     import rubbleset  # noqa: F401
     import islandset  # noqa: F401
+    import basaltset  # noqa: F401  (black volcanic rock in place of the Mojave's red)
     import nightlights  # noqa: F401
     import doorset  # noqa: F401
-    import signsheets                 # (last: Waikiki's sign pictures redrawn, in place of the sets' own)
+    import huangland  # noqa: F401  (the Huáng town's path kerb)
+    import signsheets                # (last: Waikiki's sign pictures redrawn, in place of the sets' own)
     signsheets.install()
 
 

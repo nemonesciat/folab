@@ -533,12 +533,13 @@ def kids(ctx):
     import factionfolk as ff
     o = Out(ctx)
     rep = {'places': []}
-    lvln = ctx.game('LVLN', CHILDREN)
+    import ourpeople
+    kids_of = ourpeople.Children(ctx.gd, ctx.pr, o.keys.add)    # (children of the mod's own, a face each: never the game's)
     mk = ff._markers(ctx.pr)
     for name in ('royal',):
         hx, hy = mk[ff.MARKERS[name]][1][:2]
         for x, y, z in ctx.around(hx, hy, CHILDREN_MOST, radii=(900, 1200, 1500, 1800), turns=14, apart=300.0):
-            o.add(lvln, x, y, z + 4, 0.0, 'child')
+            o.add(kids_of.next(), x, y, z + 4, 0.0, 'child')
             rep['places'].append([round(x), round(y)])
     return o.done(rep)
 

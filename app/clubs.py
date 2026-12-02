@@ -198,15 +198,26 @@ def teeth(m, edge, count, size, side):
         # (the ground edges: the two sloping faces)
         for (p, q) in (((xa, ya), tip), (tip, (xb, yb))):
             nx, ny = (q[1] - p[1]), -(q[0] - p[0])
-            if nx * side < 0:
+            mx, my = (p[0] + q[0]) / 2 - (xa + xb + tip[0]) / 3, (p[1] + q[1]) / 2 - (ya + yb + tip[1]) / 3
+            if nx * mx + ny * my < 0:           # (out of the tooth, from its middle: by x alone one face turned in)
                 nx, ny = -nx, -ny
             n = (nx, ny, 0.0)
-            a = m.corner((p[0], p[1], th), n, (0.0, 0.5))
-            b = m.corner((p[0], p[1], -th), n, (0.0, 0.6))
-            c = m.corner((q[0], q[1], th * 0.3), n, (1.0, 0.0))
-            d = m.corner((q[0], q[1], -th * 0.3), n, (1.0, 0.1))
+            hp, hq = (th * 0.3 if p == tip else th), (th * 0.3 if q == tip else th)     # (thin only at the tip)
+            a = m.corner((p[0], p[1], hp), n, (0.0, 0.5))
+            b = m.corner((p[0], p[1], -hp), n, (0.0, 0.6))
+            c = m.corner((q[0], q[1], hq), n, (1.0, 0.0))
+            d = m.corner((q[0], q[1], -hq), n, (1.0, 0.1))
             m.tri(a, b, c)
             m.tri(c, b, d)
+        # (and its foot, set into the rim: closed, as every model of FOLab's, the user 22 Nov 2026)
+        nx, ny = (yb - ya), -(xb - xa)
+        if nx * side > 0:
+            nx, ny = -nx, -ny
+        n = (nx, ny, 0.0)
+        a, b = m.corner((xa, ya, th), n, (0.1, 0.9)), m.corner((xa, ya, -th), n, (0.1, 0.9))
+        c, d = m.corner((xb, yb, th), n, (0.9, 0.9)), m.corner((xb, yb, -th), n, (0.9, 0.9))
+        m.tri(a, b, c)
+        m.tri(c, b, d)
 
 
 def binding(m, y0, y1, r, sides=SIDES):

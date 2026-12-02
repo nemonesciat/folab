@@ -9,7 +9,14 @@ another place), so its Pip-Boy map was blank, nothing to see markers on and noth
 world's own heights, light from the north-west; the sea flat and dark with a pale shoreline; roads and paving light,
 buildings a mid grey block each, from what the mod has placed; a faint grid; the frame's tick marks and corner
 brackets. `ops` puts it in the mod's own files and points the world at it, with MNAM made to cover a square round the
-world so the picture and the cells agree. Markers are left as they are: one shows when found, as the game's do."""
+world so the picture and the cells agree. Markers are left as they are: one shows when found, as the game's do.
+
+Where the cells go on the picture: the game puts a point at its fraction of MNAM's cells, then times `INNER` plus
+`BORDER` (doubles at 01075010 and 01075008 in FalloutNV.exe, the same in nv-rs's MapMenu::WorldToMapCoord), so the
+cells fill only the middle 51/64 of the picture and a border of 13/128 is left round them for the frame. The first
+maps filled the whole picture, so every marker and the player's arrow sat pulled in toward the middle (24 Nov 2026,
+the user by Battery Randolph: the arrow inland, well up and right of the coast). The border shows the land and sea
+round the square, as the game's own maps do."""
 import math
 import os
 import struct
@@ -23,6 +30,7 @@ SIZE = 1024
 MARGIN = 1                  # (cells of sea round the world, so its edge isn't hard against the frame)
 FOLDER = 'interface\\worldmap'
 NO_TRAVEL = 0x02            # (a world's DATA flag: no fast travel in it)
+INNER, BORDER = 51.0 / 64.0, 13.0 / 128.0     # (the share of the picture MNAM's cells fill, and the border round them)
 
 
 def _square(grid):
@@ -41,7 +49,8 @@ def picture(gd, pr, world, size=SIZE, progress=None):
     x0, y0, n = _square(grid)
     g = roadgen.Ground(gd, pr, world)
     span = n * 4096.0
-    per = span / size                             # (game units a pixel)
+    pad = size * BORDER                           # (pixels of border before the square's first cell)
+    per = span / (size * INNER)                   # (game units a pixel)
     # heights on the picture's pixels (and the water's)
     H = [0.0] * (size * size)
     W = [None] * (size * size)
@@ -49,9 +58,9 @@ def picture(gd, pr, world, size=SIZE, progress=None):
     for j in range(size):
         if progress and j % 128 == 0:
             progress('Drawing the map', j, size)
-        wy = (y0 + n) * 4096.0 - (j + 0.5) * per
+        wy = (y0 + n) * 4096.0 - (j + 0.5 - pad) * per
         for i in range(size):
-            wx = x0 * 4096.0 + (i + 0.5) * per
+            wx = x0 * 4096.0 + (i + 0.5 - pad) * per
             z = g.at(wx, wy)
             k = (int(wx // 4096), int(wy // 4096))
             if k not in wet:
@@ -90,11 +99,14 @@ def picture(gd, pr, world, size=SIZE, progress=None):
                 o = k * 4
                 px[o] = px[o + 1] = px[o + 2] = 150
     # what the mod placed: roads and paving light, buildings mid grey
-    _things(gd, pr, world, px, size, x0, y0, n, per)
-    # the grid: a faint line every cell
-    step = size / float(n)
-    for c in range(1, n):
-        p = int(round(c * step))
+    _things(gd, pr, world, px, size, x0, y0, n, per, pad)
+    # the grid: a faint line every cell, the border's cells too
+    step = size * INNER / float(n)
+    far = int(math.ceil(pad / step))
+    for c in range(-far, n + far + 1):
+        p = int(round(pad + c * step))
+        if not 0 < p < size - 1:
+            continue
         for q in range(size):
             for o in (((q * size) + p) * 4, ((p * size) + q) * 4):
                 px[o] = px[o + 1] = px[o + 2] = min(255, px[o] + 14)
@@ -117,7 +129,7 @@ def _fill(px, size, pts, v):
                 px[o] = px[o + 1] = px[o + 2] = max(px[o], v)
 
 
-def _things(gd, pr, world, px, size, x0, y0, n, per):
+def _things(gd, pr, world, px, size, x0, y0, n, per, pad=0.0):
     import roadbed
     import townbuild
     roads = roadbed._flat_bases(gd, pr)
@@ -130,7 +142,7 @@ def _things(gd, pr, world, px, size, x0, y0, n, per):
     keys = {gd.key(c) for c in gd.grid(world).values()}
 
     def at(wx, wy):
-        return ((wx - x0 * 4096.0) / per, ((y0 + n) * 4096.0 - wy) / per)
+        return ((wx - x0 * 4096.0) / per + pad, ((y0 + n) * 4096.0 - wy) / per + pad)
     for ck, c in pr.cells.items():
         if ck not in keys:
             continue

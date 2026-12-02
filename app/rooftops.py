@@ -441,6 +441,14 @@ def tidy(gd, pr, world, cat, progress=None):
     return ops, report
 
 
+def piece_box(name):
+    """A piece's bounds (x0, y0, z0, x1, y1, z1) from its model, kept."""
+    import modelmake
+    if name not in modelsets._foot:
+        modelsets._foot[name] = modelmake.make(modelsets.PIECES[name]['describe']())['box']
+    return modelsets._foot[name]
+
+
 def _world(p, s, lx, ly):
     """A building's own (lx, ly) where the building stands (p: its place and turn, s: its size)."""
     tx, ty = landmarks._turn(lx * s, ly * s, p[5] if len(p) > 5 else 0.0)
@@ -503,6 +511,15 @@ def plan(gd, pr, world, cover, cat, seed=1, progress=None, share=SHARE, only=Non
         return True
 
     first, ops, keys = [], [], {}
+    import climbclear
+    feet = climbclear.Feet(gd, pr, world)      # (every climbable thing: nothing climbable is stood in another, the user 22 Nov 2026)
+
+    def clear(name, x, y, z, rz, pad=0.0):
+        """Does a piece stood there keep out of every climbable thing (those here before and those stood in this plan)?"""
+        return feet.clash([x, y, z, 0.0, 0.0, rz], 1.0, piece_box(name), pad) <= climbclear.DEEP
+
+    def stood(name, x, y, z, rz):
+        feet.add([x, y, z, 0.0, 0.0, rz], 1.0, piece_box(name))
 
     def piece(name):
         if name not in keys:
@@ -564,8 +581,12 @@ def plan(gd, pr, world, cover, cat, seed=1, progress=None, share=SHARE, only=Non
         tight, wx, wy, ux, uy, vx, vy, gf, (lmx, lmy, ox, oy) = found
         name, real = citypieces.ramp_tower(top - gf, roof['parapet'] * s, tight)      # (to the ground where the first ramp starts)
         trz = math.atan2(ux, uy)                                                      # the tower's +y towards the building
+        if not clear(name, wx, wy, top - real, trz):
+            report['in_another'] = report.get('in_another', 0) + 1
+            continue
         if not add(ops, piece(name), wx, wy, top - real, trz):
             continue
+        stood(name, wx, wy, top - real, trz)
         report['tight'] = report.get('tight', 0) + bool(tight)
         n_fl = max(1, int(math.ceil((top - gf) / (citypieces.RISE_TIGHT if tight else citypieces.RISE))))
         half = (citypieces.RUN_TIGHT if tight else citypieces.RUN) / 2
@@ -641,7 +662,11 @@ def plan(gd, pr, world, cover, cat, seed=1, progress=None, share=SHARE, only=Non
         if None in hs or min(hs) < 8 or max(hs) - min(hs) > GROUND_STEP or any(taken(*q, pad=80.0) for q in pts) or any(kind(*q) == road for q in pts):
             continue
         name, _real = citypieces.lookout(rng.choice((640.0, 768.0, 896.0)))
-        if add(ops, piece(name), x, y, min(hs), rng.choice((0.0, math.pi / 2, math.pi, 3 * math.pi / 2))):
+        lrz = rng.choice((0.0, math.pi / 2, math.pi, 3 * math.pi / 2))
+        if not clear(name, x, y, min(hs), lrz, climbclear.GAP):
+            continue
+        if add(ops, piece(name), x, y, min(hs), lrz):
+            stood(name, x, y, min(hs), lrz)
             towers.append((x, y))
             report['lookouts'] += 1
     # raider camps: stacked shanties behind a wall of junk, on open level ground away from everything
@@ -666,14 +691,19 @@ def plan(gd, pr, world, cover, cat, seed=1, progress=None, share=SHARE, only=Non
         hs = [ground.at(*q) for q in ring]
         if None in hs or min(hs) < 16 or max(hs) - min(hs) > 140 or any(taken(*q, pad=120.0) for q in ring) or sum(1 for q in ring if kind(*q) == road) > 2:
             continue
-        camps.append((x, y))
         face = rng.uniform(0, math.tau)                             # which way the stacks' fronts look
         ax, ay = landmarks._turn(1.0, 0.0, face)                    # the line the two stacks stand on
         n_a, n_b = rng.choice((2, 3)), rng.choice((3, 4))
         (pa, reach, up), (pb, _r, _u) = citypieces.shanty(n_a, rng.randrange(1, 4)), citypieces.shanty(n_b, rng.randrange(4, 7))
         half = reach + 400
-        for pc, sign in ((pa, -1), (pb, 1)):
-            add(ops, piece(pc), x + ax * sign * half, y + ay * sign * half, ground.at(x + ax * sign * half, y + ay * sign * half) or min(hs), face)
+        stacks = [(pc, x + ax * sign * half, y + ay * sign * half) for pc, sign in ((pa, -1), (pb, 1))]
+        stacks = [(pc, sx, sy, ground.at(sx, sy) or min(hs)) for pc, sx, sy in stacks]
+        if not all(clear(pc, sx, sy, sz, face, climbclear.GAP) for pc, sx, sy, sz in stacks):
+            continue
+        camps.append((x, y))
+        for pc, sx, sy, sz in stacks:
+            add(ops, piece(pc), sx, sy, sz, face)
+            stood(pc, sx, sy, sz, face)
         za = (ground.at(x - ax * half, y - ay * half) or min(hs)) + 2 * up
         zb = (ground.at(x + ax * half, y + ay * half) or min(hs)) + 2 * up
         bname, _ln = citypieces.bridge(2 * 400 + 150)               # from one stack's second floor to the other's
@@ -701,12 +731,20 @@ def plan(gd, pr, world, cover, cat, seed=1, progress=None, share=SHARE, only=Non
                     add(ops, edid_key[e], px, py, g, rng.uniform(0, math.tau))
                     if e == 'RamshacklePoleSht01' and HANG in edid_key and rng.random() < 0.6:
                         add(ops, edid_key[HANG], px + 10, py, g + 250, rng.uniform(0, math.tau))
+        # the camp's lookout, by the gate (or as near it as it stands clear of the stacks: one stood through a stack in
+        # seven of Waikiki's camps, 22 Nov 2026)
         name, _real = citypieces.lookout(896.0)
-        ga = gate * math.tau / 16 + math.tau / 32
-        lx, ly = x + math.cos(ga) * (CAMP_RING - 420), y + math.sin(ga) * (CAMP_RING - 420)
-        g = ground.at(lx, ly)
-        if g is not None:
-            add(ops, piece(name), lx, ly, g, rng.uniform(0, math.tau))
+        for k in (0, 1, -1, 2, -2, 3, -3, 4, -4):
+            ga = (gate + k) * math.tau / 16 + math.tau / 32
+            lx, ly = x + math.cos(ga) * (CAMP_RING - 420), y + math.sin(ga) * (CAMP_RING - 420)
+            g = ground.at(lx, ly)
+            lrz = rng.uniform(0, math.tau)
+            if g is not None and clear(name, lx, ly, g, lrz, climbclear.GAP):
+                add(ops, piece(name), lx, ly, g, lrz)
+                stood(name, lx, ly, g, lrz)
+                break
+        else:
+            report['camp_lookouts_no_room'] = report.get('camp_lookouts_no_room', 0) + 1
     report['raider_camps'] = len(camps)
     report['camp_sites'] = [(round(cx), round(cy)) for cx, cy in camps]
     report['things'] = sum(1 for o in ops if o['op'] == 'add')

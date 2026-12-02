@@ -16,10 +16,12 @@ import modelsets
 BIG = ('tarp_shelter',)                 # (pieces whose cells' navmeshes are worth making again)
 
 
-def where(gd, pr, pieces=None):
+def where(gd, pr, pieces=None, want=None):
     """[(cell key, ref key, p, game editor ID, piece)] of every game thing the mod's world stands outside that an island
-    piece replaces: the plugin's own refs as the mod leaves them, and the mod's added ones."""
-    want = {e: p for e, p in islandset.REPLACES.items() if pieces is None or p in pieces}
+    piece replaces: the plugin's own refs as the mod leaves them, and the mod's added ones. want: {game editor ID:
+    anything} to look for instead of islandset.REPLACES (basaltswap's red rocks)."""
+    if want is None:
+        want = {e: p for e, p in islandset.REPLACES.items() if pieces is None or p in pieces}
     edid_of, out = {}, []
 
     def edid(key):

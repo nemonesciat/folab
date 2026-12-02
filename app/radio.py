@@ -309,8 +309,11 @@ def line_conditions(quest, n, depth=HISTORY, gate=None):
     out = [{'or': False, 'use_target': False, 'op': '!=', 'fn': GET_QUEST_VARIABLE, 'p1': quest, 'p2': v, 'run': 0, 'ref': '', 'value': float(n)}
            for v in range(1, depth + 1)]
     if gate:                                # (a station that talks: no song while talk is due)
-        out.append({'or': False, 'use_target': False, 'op': '<', 'fn': GET_QUEST_VARIABLE, 'p1': quest, 'p2': gate['var'], 'run': 0, 'ref': '',
-                    'value': float(gate['every'])})
+        out.append({'or': bool(gate.get('ready')), 'use_target': False, 'op': '<', 'fn': GET_QUEST_VARIABLE, 'p1': quest, 'p2': gate['var'],
+                    'run': 0, 'ref': '', 'value': float(gate['every'])})
+        if gate.get('ready'):               # (a station that only talks when it has news: songs go on while it has none)
+            out.append({'or': False, 'use_target': False, 'op': '=', 'fn': GET_QUEST_VARIABLE, 'p1': quest, 'p2': gate['ready'], 'run': 0,
+                        'ref': '', 'value': 0.0})
     return out
 
 

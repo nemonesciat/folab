@@ -214,9 +214,12 @@ def _make_one(gd, project, ckey, meshes_now, beyond=False):
             water = h if h is not None else (struct.unpack_from('<f', w, 4)[0] if w and len(w) >= 8 else None)
         m, report = navgen.generate(gd, cell, refs_of=refs_of, land_of=land_of, water=water, beyond=beyond)
     else:
+        water = False
         if not ckey.startswith('+'):
             cell = gd.from_key(ckey)
-        m, report = navgen.generate(gd, cell, refs=usable, floors=True)
+        else:
+            water = _own_water(project.records.get(ckey))       # (a place of the mod's own with water: a sea cave)
+        m, report = navgen.generate(gd, cell, refs=usable, floors=True, water=water)
     if m is None:
         return None, report, refs
     doors = list(report.get('doors') or [])
@@ -234,6 +237,20 @@ def _make_one(gd, project, ckey, meshes_now, beyond=False):
     report['missed'] = missed
     return m, report, refs
 
+
+
+def _own_water(rec):
+    """The water height of a CELL record of the mod's own (as recordio keeps it), None for none: has-water flag and an XCLW
+    at a real height."""
+    if not rec:
+        return None
+    subs = {s['tag']: s for s in rec.get('subs', [])}
+    try:
+        flags = subs['DATA']['fields'][0]['value']
+        h = subs['XCLW']['fields'][0]['value']
+    except (KeyError, IndexError, TypeError):
+        return None
+    return float(h) if flags & 2 and abs(h) < 1e7 else None
 
 def generate(gd, project, ckey):
     """A navmesh for a place inside: (the project's form of it, a report in words). Outside use Area."""
@@ -447,6 +464,7 @@ def generate_area(gd, project, ckeys, progress=None, beyond=False):
             report['cells'] += 1
             report['doors'] += len(rep['linked'])
             report['doors_missed'] += len(rep['missed'])
+            report.setdefault('missed_where', []).extend((ck, d) for d in rep['missed'])
             first = row[0] if row else {'form': new_form(project)}
             rest = row[1:]
         stubs = []

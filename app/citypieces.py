@@ -34,24 +34,55 @@ modelsets.TEXTURES.update({
     'city/planks': lambda: tp.planks((158, 146, 126), seed=101, wear=0.5),
     'city/rust': lambda: tp.painted_metal((112, 98, 86), seed=102, rust=0.5),
     'city/tin': lambda: tp.corrugated((128, 132, 128), seed=103),
+    # The scaffold's own, at the game's close-up clutter density (the user, 26 Nov 2026: "low definition textures and
+    # disconnected pieces"): boards 16 to a 256-unit tile at 1024 (4 px a unit), galvanised tube weathered to rust at 512
+    # over 64 (8 px a unit), tin 1024 over 256. Pictures of their own: city/rust and city/planks dress other sets too.
+    'city/scaffold_boards': lambda: tp.planks((150, 136, 112), size=1024, count=16, seed=111, wear=0.55),
+    'city/scaffold_tube': lambda: tp.painted_metal((142, 146, 144), size=512, seed=112, rust=0.32),
+    'city/scaffold_tin': lambda: tp.corrugated((126, 130, 126), size=1024, seed=113, ridges=21),
 })
+
+TUBE = 4.8                  # a scaffold tube's radius (48 mm, as the real ones, at 70 units a metre: a little fatter to read)
+COUPLER = 7.0               # a coupler's radius round a tube where two meet
 
 
 def _looks():
-    return {'plank': look('city/planks', tile=128, turned=True), 'pole': look('city/rust', tile=64), 'tin': look('city/tin', tile=192)}
+    return {'plank': look('city/scaffold_boards', tile=256, turned=True), 'pole': look('city/scaffold_tube', tile=64),
+            'tin': look('city/scaffold_tin', tile=256)}
+
+
+def _tube(parts, a, b, r=TUBE):
+    """A round tube from a to b, drawn only."""
+    parts.append(modelsets.limb(a, b, r, r, 'pole', sides=8, solid=False, caps=True))
+
+
+def _coupler(parts, at, along='z'):
+    """A coupler: a short fat collar round a tube at a joint."""
+    x, y, z = at
+    h = 11.0
+    a, b = {'z': ((x, y, z - h / 2), (x, y, z + h / 2)), 'x': ((x - h / 2, y, z), (x + h / 2, y, z)),
+            'y': ((x, y - h / 2, z), (x, y + h / 2, z))}[along]
+    parts.append(modelsets.limb(a, b, COUPLER, COUPLER, 'pole', sides=6, solid=False, caps=True))
 
 
 def _ramp(parts, x0, x1, y, z0, z1):
     """A plank ramp from (x0, z0) to (x1, z1) in the lane at y: its top exactly at z0 at x0 and z1 at x1, a rail down
-    each side."""
+    each side on posts standing on the ramp (at its ends and its middle)."""
     if x1 < x0:                                                 # (laid from its low x end: turned the other way round a
         x0, x1, z0, z1 = x1, x0, z1, z0                         # slab is upside down, and its top 8 units low at both ends)
     ln = math.hypot(x1 - x0, z1 - z0)
     ang = math.degrees(math.atan2(z1 - z0, x1 - x0))
     mid = [(x0 + x1) / 2, y, (z0 + z1) / 2 - 8]
     parts.append({'shape': 'slab', 'size': [ln, LANE, 8], 'at': mid, 'turn': [0, -ang, 0], 'look': 'plank', 'material': 'wood'})
+    rail = 92.0
     for side in (-1, 1):
-        parts.append({'shape': 'box', 'size': [ln, 5, 5], 'at': [mid[0], y + side * (LANE / 2 - 4), mid[2] + 96], 'turn': [0, -ang, 0], 'look': 'pole', 'solid': False})
+        ry = y + side * (LANE / 2 - 6)
+        _tube(parts, (x0 + 10, ry, z0 + rail), (x1 - 10, ry, z1 + rail), 3.2)
+        _tube(parts, (x0 + 10, ry, z0 + rail * 0.5), (x1 - 10, ry, z1 + rail * 0.5), 2.6)      # (a mid rail)
+        for t in (0.04, 0.5, 0.96):
+            px, pz = x0 + t * (x1 - x0), z0 + t * (z1 - z0)
+            _tube(parts, (px, ry, pz), (px, ry, pz + rail + 4), 3.2)
+            _coupler(parts, (px, ry, pz + rail))
 
 
 LANE_A, LANE_B = -LANE - 20 - LANE / 2, -10 - LANE / 2        # the two lanes' middles, in front of the face (y < 0)
@@ -71,19 +102,43 @@ def _flights(parts, n, rise, half, last_landing=True):
 
 
 def _scaffold(parts, high, n, rise, half, back=0.0):
-    """Standards, ledgers and braces round flights (none of it solid)."""
+    """Standards, ledgers, transoms and braces round flights (none of it solid), every member meeting another at a
+    coupler: round standards on base plates and sole boards at both ends of the landings and in the middle, a ledger
+    along each face under every landing, a transom across under each landing's two edges and under each ramp's middle
+    (so every board rests on a tube), braces from node to node on the front face."""
     end = half + LAND
-    for x in (-end, 0, end):
-        for y in (FRONT - 4, back):
-            parts.append({'shape': 'box', 'size': [9, 9, high + 110], 'at': [x, y, 0], 'look': 'pole', 'solid': False})
-    for k in range(1, n + 1):
-        for y in (FRONT - 4, back):
-            parts.append({'shape': 'box', 'size': [2 * end, 6, 6], 'at': [0, y, k * rise - 20], 'look': 'pole', 'solid': False})
-    for k in range(n):
-        ang = math.degrees(math.atan2(rise, end))
-        for x in (-end / 2, end / 2):
-            parts.append({'shape': 'box', 'size': [math.hypot(end, rise), 5, 5], 'at': [x, FRONT - 4, k * rise + rise / 2],
-                          'turn': [0, ang if (k + (x > 0)) % 2 else -ang, 0], 'look': 'pole', 'solid': False})
+    ys = (FRONT - 4, back)
+    top = high + 110
+    xs = (-end, -half, 0.0, half, end)
+    for x in xs:
+        for y in ys:
+            _tube(parts, (x, y, 2), (x, y, top))
+            parts.append({'shape': 'box', 'size': [26, 26, 2], 'at': [x, y, 0], 'look': 'pole', 'solid': False})      # base plate
+    for y in ys:                                                                    # sole boards under each row of plates
+        parts.append({'shape': 'box', 'size': [2 * end + 40, 34, 3], 'at': [0, y, -3], 'look': 'plank', 'solid': False})
+    levels = [k * rise for k in range(1, n + 1)]
+    under = lambda z: z - 8 - TUBE                  # (a tube's middle under a board whose top is at z: board 8 thick)
+    for z in levels:
+        zl = under(z)
+        for y in ys:                                                                # ledgers, the whole length, both faces
+            _tube(parts, (-end, y, zl), (end, y, zl))
+            for x in xs:
+                _coupler(parts, (x, y, zl))
+        for x in (-end, -half, half, end):                                          # transoms under the landings' edges
+            _tube(parts, (x, ys[0], zl - 2 * TUBE), (x, ys[1], zl - 2 * TUBE))
+            for y in ys:
+                _coupler(parts, (x, y, zl - 2 * TUBE))
+    for k in range(n):                                                              # a transom under each ramp's middle
+        zm = under((k + 0.5) * rise)
+        _tube(parts, (0.0, ys[0], zm), (0.0, ys[1], zm))
+        for y in ys:
+            _coupler(parts, (0.0, y, zm))
+    nodes = [0.0] + [under(z) for z in levels]
+    for k in range(n):                                                              # braces, node to node, zigzag
+        z0, z1 = max(nodes[k], 12.0), nodes[k + 1]
+        for xa, xb in ((-end, -half), (half, end)):
+            a, b = ((xa, ys[0], z0), (xb, ys[0], z1)) if k % 2 == 0 else ((xb, ys[0], z0), (xa, ys[0], z1))
+            _tube(parts, a, b, 3.6)
 
 
 def describe_tower(high, drop=0.0, hut=False, tight=False):
@@ -102,7 +157,15 @@ def describe_tower(high, drop=0.0, hut=False, tight=False):
         for dx in (-200, 200):
             for dy in (-200, 200):
                 # (its posts go to the ground: the hut stands on its own legs beside the ramps)
-                parts.append({'shape': 'box', 'size': [10, 10, high + 250], 'at': [cx + dx, cy + dy, 0], 'look': 'pole', 'solid': False})
+                _tube(parts, (cx + dx, cy + dy, 2), (cx + dx, cy + dy, high + 250), 5.5)
+                parts.append({'shape': 'box', 'size': [28, 28, 2], 'at': [cx + dx, cy + dy, 0], 'look': 'pole', 'solid': False})
+                _coupler(parts, (cx + dx, cy + dy, high - 10 - 6))
+        for dy in (-200, 0, 200):                       # bearers under its floor, post to post (and one down the middle)
+            _tube(parts, (cx - 200, cy + dy, high - 10 - 6), (cx + 200, cy + dy, high - 10 - 6), 6.0)
+        for dx in (-200, 200):
+            _tube(parts, (cx + dx, cy - 200, high - 10 - 18), (cx + dx, cy + 200, high - 10 - 18), 5.0)
+        for dx in (-200, 200):                          # a brace each side, ground to floor
+            _tube(parts, (cx + dx, cy - 200, 20), (cx + dx, cy + 200, high - 40), 3.6)
         parts.append({'shape': 'slab', 'size': [470, 470, 6], 'at': [cx, cy, high + 244], 'turn': [7, 0, 0], 'look': 'tin', 'solid': False})
         for dx, dy, w, d in ((0, -205, 420, 6), (side * 205, 0, 6, 420), (0, 205, 420, 6)):
             parts.append({'shape': 'box', 'size': [w, d, 96], 'at': [cx + dx, cy + dy, high], 'look': 'tin', 'material': 'metal'})

@@ -477,6 +477,7 @@ def grow_dress_job(body, srv):
                 ops = landmarks.clear_of(ops, marks)
                 inside = osmdress._Stands(osmdress.standing(gd, pr, w, cat), margin=24.0)
                 ops = keep([o for o in ops if o.get('op') != 'add' or not inside.hit(o['p'][0], o['p'][1])])
+                ops = __import__('basaltswap').instead(gd, pr, ops)     # (FOLab's basalt for the Mojave's red rock)
                 if ops:
                     srv.edit('Grown: things on the ground', ops)
                 spots = [s for s in (rep['scenes'].get('spots') or []) if (int(s[0] // 4096), int(s[1] // 4096)) in added]
@@ -928,6 +929,7 @@ def dress_job(body, srv):
             if not ops:
                 raise ValueError("Nothing to put down: the map says nothing about this world's ground.")
             _said('Putting it in the mod')
+            ops = __import__('basaltswap').instead(srv.GD, srv.PR, ops)     # (FOLab's basalt for the Mojave's red rock)
             state = srv.edit('Things on the ground', first + ops)['state']
             kept = _kept(srv.PR, 'scenes.json')
             kept[srv.GD.edid(w)] = report['scenes'].get('spots', [])

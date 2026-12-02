@@ -84,7 +84,11 @@ def board_shapes(tex, normal):
     for k in range(S):                      # (the rails: each edge's top and bottom joined)
         for j in (0, R):
             a, b, c, d = rows_top[k][j], rows_top[k + 1][j], rows_bot[k + 1][j], rows_bot[k][j]
-            I.extend((a, d, c, a, c, b) if j == 0 else (a, b, c, a, c, d))
+            I.extend((a, b, c, a, c, d) if j == 0 else (a, d, c, a, c, b))       # (facing out: they faced in, 22 Nov)
+    for k in (0, S):                        # (nose and tail closed: every model of FOLab's whole, the user 22 Nov 2026)
+        for j in range(R):
+            a, b, c, d = rows_top[k][j], rows_top[k][j + 1], rows_bot[k][j + 1], rows_bot[k][j]
+            I.extend((a, d, c, a, c, b) if k == 0 else (a, b, c, a, c, d))
     # (normals: each corner the mean of its triangles' faces, so the rails and the crown shade round)
     acc = [[0.0, 0.0, 0.0] for _ in range(len(P) // 3)]
     for n in range(0, len(I), 3):

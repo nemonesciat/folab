@@ -118,22 +118,49 @@ def road_desc(name, x0, x1, ends=(True, True), shift=0.0, flip=False):
     return {'name': name, 'step': 1e6, 'bevel': 0,
             'looks': {'road': look('rubble/road')},
             'parts': [{'shape': 'field', 'look': 'road', 'rows': rows, 'uv': uvs},
-                      _hull_part([(x, y, z) for x in (x0, x1) for y, z in prof]), _far_strip(x0, x1)]}
+                      _underside(_loop(rows), _loop(uvs), ((x0 + x1) / 2, 0.0, -DEEP_DROP - UNDER_MORE), 'road'),
+                      _hull_part([(x, y, z) for x in (x0, x1) for y, z in prof])] + _far_strip(x0, x1)}
+
+
+UNDER_MORE = 8.0        # a road's underside meets in a point this far under its deepest edge (nothing of it is ever seen)
+
+
+def _loop(grid):
+    """The points round a grid's edge, in order, the first again at the end."""
+    n, m = len(grid), len(grid[0])
+    out = list(grid[0]) + [grid[i][m - 1] for i in range(1, n)] + [grid[n - 1][k] for k in range(m - 2, -1, -1)]
+    out += [grid[i][0] for i in range(n - 2, -1, -1)]
+    return out
+
+
+def _underside(edge, uv, centre, look_name, **more):
+    """What closes a piece underneath: from every point of its open edge (a loop, first point again at its end) in to one
+    point under its middle, facing down. With it no edge of the piece is open: seen from below or edge-on (a road
+    lifted on a bank, a heap on a drop) it is a solid thing, never a sheet (the user, 22 Nov 2026: "make them closed
+    solids so this is never ever a problem")."""
+    c = tuple(float(v) for v in centre)
+    cu = (sum(t[0] for t in uv) / len(uv), sum(t[1] for t in uv) / len(uv))
+    return dict({'shape': 'field', 'look': look_name, 'rows': [list(edge), [c] * len(edge)], 'uv': [list(uv), [cu] * len(uv)],
+                 'closed': True, 'facing': 'down'}, **more)
 
 
 FAR_ACROSS = (-VERGE, -ASPHALT, -ASPHALT * 0.5, 0.0, ASPHALT * 0.5, ASPHALT, VERGE)
 
 
+FAR_UNDER = 14.0        # the far strip's underside meets this far under its verge
+
+
 def _far_strip(x0, x1):
     """The road from afar (its `_lod.nif`, which lodobj puts in the distant blocks; without it the roads went from the far
     view, 21 Nov 2026): the crown and verge as one strip of 12 triangles, the picture laid once along it (lodobj's sheet
-    can't repeat it), no ends."""
+    can't repeat it), closed underneath as the near piece is. Two parts, both far only."""
     rows, uvs = [], []
     for y in FAR_ACROSS:
         rows.append([(x, y, round(across(y), 3)) for x in (x0, x1)])
         v = (y + DEEP) / (2 * DEEP)
         uvs.append([(0.0, v), (1.0, v)])
-    return {'shape': 'field', 'look': 'road', 'rows': rows, 'uv': uvs, 'far_only': True}
+    return [{'shape': 'field', 'look': 'road', 'rows': rows, 'uv': uvs, 'far_only': True},
+            _underside(_loop(rows), _loop(uvs), ((x0 + x1) / 2, 0.0, across(VERGE) - FAR_UNDER), 'road', far_only=True)]
 
 
 def road_foot(x0, x1, ends=(True, True)):
@@ -213,7 +240,7 @@ def _chunks(hp, seed, chunks, kinds):
         run = 0.16 * math.hypot(hp.rx * math.cos(th), hp.ry * math.sin(th)) or 1.0
         tilt = math.degrees(math.atan2(-dz, run)) * 0.8 + rnd.uniform(-12, 12) + up
         side = SIDES.get(kd, kd)
-        faces = {'bottom': None, 'front': side, 'back': side, 'left': side, 'right': side}
+        faces = {'bottom': side, 'front': side, 'back': side, 'left': side, 'right': side}    # (closed: a chunk on end shows its foot)
         out.append({'shape': 'box', 'size': size, 'at': [x, y, z - size[2] * sink - size[0] * 0.18 * math.sin(math.radians(abs(up)))],
                     'look': kd, 'solid': False, 'bevel': 0, 'faces': faces,
                     'turn': [rnd.uniform(-10, 10), tilt, math.degrees(th) + rnd.uniform(-spin, spin)]})
@@ -266,7 +293,8 @@ def heap_desc(name, rx, ry, height, seed=1, chunks=10, kinds=('concrete', 'concr
     looks = {'ground': look('rubble/heap', region=_region('ground'))}
     for kd in set(kinds):
         looks[kd] = look('rubble/heap', region=_region(kd))
-    parts = [{'shape': 'field', 'look': 'ground', 'rows': rows, 'uv': uvs, 'closed': True}]
+    parts = [{'shape': 'field', 'look': 'ground', 'rows': rows, 'uv': uvs, 'closed': True},
+             _underside(rows[-1], uvs[-1], (0.0, 0.0, -SKIRT_2), 'ground')]
     for kd in list(SIDES.values()) + ['rough', 'brick', 'concrete', 'stucco']:
         looks.setdefault(kd, look('rubble/heap', region=_region(kd)))
     parts += _chunks(hp, seed, chunks, kinds)
@@ -323,9 +351,10 @@ def slab_desc(name, seed=1):
         uvs.append(uv)
     looks = {'ground': look('rubble/heap', region=_region('ground')), 'concrete': look('rubble/heap', region=_region('concrete'))}
     parts = [{'shape': 'field', 'look': 'ground', 'rows': rows, 'uv': uvs, 'closed': True},
-             {'shape': 'box', 'size': [184, 238, 22], 'at': [0, 0, -9], 'look': 'concrete', 'faces': {'bottom': None},
+             _underside(rows[-1], uvs[-1], (0.0, 0.0, -SKIRT_2), 'ground'),
+             {'shape': 'box', 'size': [184, 238, 22], 'at': [0, 0, -9], 'look': 'concrete',
               'turn': [rnd.uniform(2, 5), rnd.uniform(-4, -1), rnd.uniform(-8, 8)], 'bevel': 0, 'material': 'stone'},
-             {'shape': 'box', 'size': [70, 60, 18], 'at': [104, 120, -7], 'look': 'concrete', 'faces': {'bottom': None},
+             {'shape': 'box', 'size': [70, 60, 18], 'at': [104, 120, -7], 'look': 'concrete',
               'turn': [rnd.uniform(-8, 8), 14, 30], 'bevel': 0, 'solid': False}]
     return {'name': name, 'step': 1e6, 'bevel': 0, 'looks': looks, 'parts': parts}, hp
 
@@ -760,6 +789,26 @@ def foot(piece):
             rim, tips = heap_foot(hp)
             _feet[piece] = (rim, tips, h)
     return _feet[piece]
+
+
+WELD = 0.05             # (points this close are one point when counting open edges: the parts meet there)
+
+
+def open_edges(shapes):
+    """How many edges of these drawn shapes (modelmake's 'shapes', or nif.mesh_from_nif's) aren't closed: a triangle on
+    one side only, or both turned the same way (one face inside out), points welded by where they are (each part has
+    points of its own: an edge shared between parts is closed). Every rubbleset piece, near and far, must have none."""
+    count = {}
+    for sh in shapes:
+        P, I = sh['p'], sh['i']
+        key = [(round(P[3 * j] / WELD), round(P[3 * j + 1] / WELD), round(P[3 * j + 2] / WELD)) for j in range(len(P) // 3)]
+        for t in range(0, len(I) - 2, 3):
+            a, b, c = key[I[t]], key[I[t + 1]], key[I[t + 2]]
+            if a == b or b == c or a == c:
+                continue
+            for e in ((a, b), (b, c), (c, a)):
+                count[e] = count.get(e, 0) + 1
+    return sum(1 for (a, b), v in count.items() if count.get((b, a), 0) != v)
 
 
 def piece_of_edid(edid):

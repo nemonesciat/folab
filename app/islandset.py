@@ -220,33 +220,160 @@ def _rod(P, a, b, r, lk, solid=False, sides=6):
 
 
 # ---------- crates ----------
+#
+# Made board by board (the user, 26 Nov 2026: the crates "stacked around ... could also use revamping"): each crate's
+# collision is the one box it always was, drawn nowhere (`NONE`), so a revamp is a swap of the file alone; inside its
+# bounds a dark core, end panels with the stencil, slats with real gaps on the sides and the lid (the fruit showing
+# between the lid's), nail heads painted on each board where its ends sit, in the board's own proportions.
+
+NONE = {k: None for k in ('front', 'back', 'left', 'right', 'top', 'bottom')}
+
+
+def board(long, high, size=512, seed=931, colour=SLAT, nails=2):
+    """One board's face, `long` by `high` units, painted in units so the face is right whatever its picture's shape:
+    grain along it, a knot or two, darker arrises and sawn ends, `nails` nail heads at each end, weathering."""
+    c = tp.Canvas(size, size)
+    big, fine = tp.Noise(seed, 8), tp.Noise(seed + 1, 64)
+    rnd = random.Random(seed)
+    knots = [(rnd.uniform(0.15, 0.85) * long, rnd.uniform(0.25, 0.75) * high, rnd.uniform(0.5, 1.1)) for _ in range(rnd.choice((1, 2)))]
+    nail_at = [(e, high * (k + 1) / (nails + 1)) for e in (2.4, long - 2.4) for k in range(nails)]
+    tint = rnd.uniform(-0.06, 0.06)
+
+    def fn(x, y):
+        u, v = x / float(size) * long, y / float(size) * high
+        ring = fine.at(u / long * 3.0, v / high * 14.0)
+        for kx, ky, kr in knots:                                   # (the grain bends round a knot)
+            d = math.hypot((u - kx) / 2.2, v - ky)
+            if d < kr * 3:
+                ring = (ring + 0.35 * math.sin(d * 5.0)) % 1.0
+            if d < kr:
+                return tp._shade(colour, 0.42 + 0.1 * ring), 0.48
+        f = (1 + tint) * (0.82 + 0.16 * ring) * (0.88 + 0.22 * big.at(u / long * 6.0, v / high * 2.0))
+        h = 0.55 + 0.04 * ring
+        for nx, ny in nail_at:
+            d = math.hypot(u - nx, v - ny)
+            if d < 0.55:
+                return tp._shade((78, 72, 66), 0.85 + 0.3 * fine.at(u, v)), 0.75
+            if d < 0.95:                                           # (rust weeping round the head)
+                f *= 0.78
+                col = tp._shade(colour, f)
+                return (min(255, int(col[0] * 1.08)), int(col[1] * 0.86), int(col[2] * 0.7)), h
+        edge = min(v, high - v)
+        if edge < 0.5:
+            f *= 0.72 + 0.4 * edge
+            h -= 0.12
+        end = min(u, long - u)
+        if end < 0.7:
+            f *= 0.7
+        return tp._shade(colour, f), h
+    c.paint(fn)
+    return c
+
+
+def dark_wood(size=128, seed=941):
+    """The inside of a crate, seen through the gaps: dark, a little grain."""
+    c = tp.Canvas(size, size)
+    fine = tp.Noise(seed, 32)
+    c.paint(lambda x, y: (tp._shade((70, 56, 40), 0.55 + 0.25 * fine.at(x * 32.0 / size / 4, y * 32.0 / size)), 0.2))
+    return c
+
+
+modelsets.TEXTURES.update({
+    'island/crate_board': lambda: board(104, 13.5, seed=931),
+    'island/crate_board_b': lambda: board(46, 13.5, seed=932),
+    'island/crate_dark': lambda: dark_wood(),
+    'island/crate_end2': lambda: slats(size=512, seed=901, words=('KAHUKU', 'PINES')),
+    'island/cargo_board': lambda: board(156, 30, seed=933, colour=(180, 158, 120), nails=3),
+    'island/cargo_board_long': lambda: board(256, 30, seed=934, colour=(180, 158, 120), nails=3),
+    'island/crate_honolulu2': lambda: slats(size=512, seed=903, colour=(180, 158, 120), count=5, words=('HONOLULU', 'THIS SIDE UP'), ink=(30, 30, 30)),
+})
+
+
+def _slatted(P, lx, ly, hz, at, yaw, slats_side=3, slats_top=3, gap=3.0):
+    """The drawn crate inside a box lx (along its own x, its ends) by ly by hz standing at `at` turned `yaw` about z:
+    end panels 2 thick (the stencil outside), a floor, a dark core, slats on both long sides and on the lid with gaps."""
+    th = 2.0
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+    def put(x0, y0, z0, x1, y1, z1, lk, **faces):
+        mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        p = {'shape': 'box', 'size': [x1 - x0, y1 - y0, z1 - z0], 'turn': [0, 0, yaw], 'look': lk, 'solid': False,
+             'at': [at[0] + ca * mx - sa * my, at[1] + sa * mx + ca * my, at[2] + z0]}
+        if faces:
+            p['faces'] = faces
+        P.append(p)
+    hx, hy = lx / 2.0, ly / 2.0
+    for sx in (-1, 1):                                               # end panels: the stencil on the outer face
+        x0, x1 = (-hx, -hx + th) if sx < 0 else (hx - th, hx)
+        put(x0, -hy, 0, x1, hy, hz, 'dark', **{'left' if sx < 0 else 'right': 'end'})
+    put(-hx + th, -hy, 0, hx - th, hy, th, 'board')                 # the floor
+    put(-hx + th, -hy + th, th, hx - th, hy - th, hz - th, 'dark', top='lid')       # the core, the fruit on top
+    w = (hz - (slats_side + 1) * gap) / slats_side
+    for sy in (-1, 1):                                               # side slats, a gap at the foot and between
+        y0, y1 = (-hy, -hy + th) if sy < 0 else (hy - th, hy)
+        for k in range(slats_side):
+            z0 = gap + k * (w + gap)
+            put(-hx + th, y0, z0, hx - th, y1, z0 + w, 'board')
+    if slats_top:                                                    # lid slats across the ends
+        w = (ly - (slats_top - 1) * gap) / slats_top
+        for k in range(slats_top):
+            y0 = -hy + k * (w + gap)
+            put(-hx + th, y0, hz - th, hx - th, y0 + w, hz, 'board')
+    else:                                                            # open: a rim board each side, the fruit between
+        for y0, y1 in ((-hy, -hy + 9), (hy - 9, hy)):
+            put(-hx + th, y0, hz - th, hx - th, y1, hz, 'board')
+
 
 def _crate(P, x0, y0, z0, x1, y1, z1, side, end):
-    """One slatted crate: slats on its long sides, its ends the stencilled boards, corner posts a little proud."""
-    _box(P, x0, y0, z0, x1, y1, z1, side, left=end, right=end, top='lid', bottom=None)
+    """One slatted crate: its collision the box it always was (drawn nowhere), the crate drawn board by board inside it,
+    corner posts a little proud."""
+    _box(P, x0, y0, z0, x1, y1, z1, None, **NONE)
+    _slatted(P, x1 - x0, y1 - y0, z1 - z0, ((x0 + x1) / 2.0, (y0 + y1) / 2.0, z0), 0.0, slats_top=0)
     for x in (x0, x1):
         for y in (y0, y1):
-            _box(P, x - 2.5, y - 2.5, z0, x + 2.5, y + 2.5, z1, 'wood', solid=False)
+            _box(P, x - 2.5, y - 2.5, z0, x + 2.5, y + 2.5, z1, 'post', solid=False)
 
 
 def fruit_crates():
-    looks = _looks(side=look('island/crate_plain', tile=54), end=look('island/crate_kahuku', tile=None),
-                   lid=look('island/fruit', tile=40), crate=look('island/crate_kahuku'))
+    looks = {'board': look('island/crate_board'), 'end': look('island/crate_end2'), 'lid': look('island/fruit'),
+             'dark': look('island/crate_dark'), 'post': look('island/crate_board_b')}
     P = []
     for z, rows in ((0, (-1, 1)), (52, (-1, 1))):
         for r in rows:
             _crate(P, -52, r * 27 - 25, z, 52, r * 27 + 25, z + 50, 'side', 'end')
-    P.append({'shape': 'box', 'size': [50, 100, 50], 'at': [6, 0, 104], 'turn': [0, 0, 7], 'look': 'side',
-              'faces': {'front': 'end', 'back': 'end', 'top': 'lid', 'bottom': None}, 'material': 'wood'})
-    return {'name': 'FOLabIslandFruitCrates', 'looks': looks, 'parts': P}
+    P.append({'shape': 'box', 'size': [50, 100, 50], 'at': [6, 0, 104], 'turn': [0, 0, 7], 'look': None, 'faces': dict(NONE),
+              'material': 'wood'})
+    _slatted(P, 100, 50, 50, (6, 0, 104), 97.0, slats_top=0)                       # (the same box: 50 by 100 turned 7 is 100 by 50 turned 97)
+    for x in (-50, 50):
+        for y in (-25, 25):
+            ca, sa = math.cos(math.radians(97)), math.sin(math.radians(97))
+            P.append({'shape': 'box', 'size': [5, 5, 50], 'at': [6 + ca * x - sa * y, sa * x + ca * y, 104], 'turn': [0, 0, 97],
+                      'look': 'post', 'solid': False})
+    return {'name': 'FOLabIslandFruitCrates', 'looks': looks, 'parts': P, 'sheet_cell': 512}
 
 
 def cargo_crate():
-    looks = _looks(side=look('island/crate_honolulu'), plain=look('island/crate_plain', tile=110))
+    looks = _looks(side=look('island/crate_honolulu2'), plain=look('island/cargo_board_long'), board=look('island/cargo_board'),
+                   dark=look('island/crate_dark'))
+    for gone in ('bamboo', 'mat', 'metal'):                          # (looks it never shows: no room taken on its sheet)
+        looks.pop(gone)
     P = []
-    _box(P, -130, -78, 0, 126, 78, 164, 'plain', front='side', back='side')
+    _box(P, -130, -78, 0, 126, 78, 164, None, **NONE)               # (its collision, as it always was)
     X0, X1, Y0, Y1, Z1 = -130, 126, -78, 78, 164
-    for x in (X0, X1):                                          # (a frame of battens on its edges, and down the middle)
+    _box(P, X0 + 2, Y0 + 2, 2, X1 - 2, Y1 - 2, Z1 - 2, 'dark', solid=False)         # the core
+    _box(P, X0 + 2, Y0, 0, X1 - 2, Y0 + 2, Z1, 'dark', solid=False, front='side')   # the stencilled sides, one panel each
+    _box(P, X0 + 2, Y1 - 2, 0, X1 - 2, Y1, Z1, 'dark', solid=False, back='side')
+    n, gap = 5, 2.5
+    w = (Z1 - (n - 1) * gap) / n
+    for x0, x1 in ((X0, X0 + 2), (X1 - 2, X1)):                     # end boards, gaps between
+        for k in range(n):
+            z0 = k * (w + gap)
+            _box(P, x0, Y0 + 2, z0, x1, Y1 - 2, z0 + w, 'board', solid=False)
+    w = (Y1 - Y0 - 4 - (n - 1) * gap) / n
+    for k in range(n):                                                # lid boards along its length
+        y0 = Y0 + 2 + k * (w + gap)
+        _box(P, X0 + 2, y0, Z1 - 2, X1 - 2, y0 + w, Z1, 'plain', solid=False)
+    for x in (X0, X1):                                        # (a frame of battens on its edges, and down the middle)
         for y in (Y0, Y1):
             _box(P, x - 4, y - 4, 0, x + 4, y + 4, Z1 + 2, 'wood', solid=False)
     for y in (Y0, Y1):
@@ -260,7 +387,7 @@ def cargo_crate():
         _rod(P, (x, -82, 20), (x, -82, 167), 2.2, 'rope')
         _rod(P, (x, -82, 167), (x, 82, 167), 2.2, 'rope')
         _rod(P, (x, 82, 167), (x, 82, 20), 2.2, 'rope')
-    return {'name': 'FOLabIslandCargoCrate', 'looks': looks, 'parts': P}
+    return {'name': 'FOLabIslandCargoCrate', 'looks': looks, 'parts': P, 'sheet_cell': 512}
 
 
 # ---------- a chair, a clothesline, a grill ----------
@@ -361,7 +488,8 @@ def lava_rock(name, half_x, half_y, low, high, seed, lumps=5):
         for k in range(n + 1):
             a = 2 * math.pi * (k % n) / n
             r = rim(a) * spread * (1 + 0.06 * rnd.uniform(-1, 1) * (0 < j < rings))
-            row.append((math.cos(a) * half_x * r * 0.97 + top_off[0] * t, math.sin(a) * half_y * r * 0.97 + top_off[1] * t, z))
+            row.append((math.cos(a) * half_x * r * 0.97 + top_off[0] * t, math.sin(a) * half_y * r * 0.97 + top_off[1] * t, z)
+                       if k < n else row[0])           # (the ring's last point is its first: else a crack down the seam)
             uv.append((k / float(n) * 4.0, t * 2.0))
         rows.append(row)
         uvs.append(uv)
@@ -374,9 +502,24 @@ def lava_rock(name, half_x, half_y, low, high, seed, lumps=5):
     uvs.reverse()
     pts = [p for row in rows[1:] for p in row[:-1]] + [rows[0][0]]
     hull = _hull_of(pts)
-    parts = [{'shape': 'field', 'rows': rows, 'uv': uvs, 'look': 'basalt', 'closed': True},
+    # (a closed solid, never an open shell (the user, 22 Nov 2026, of one at scale 6.7 on a hillside: "so this is never
+    # ever a problem"): a skirt carries the sides on down SKIRT of the rock's height, a little in, so its foot stays in the
+    # ground on a slope or leaning at any scale, then a floor closes it)
+    bot = rows[-1]
+    cx = sum(p[0] for p in bot[:-1]) / (len(bot) - 1)
+    cy = sum(p[1] for p in bot[:-1]) / (len(bot) - 1)
+    deep = bot[0][2] - SKIRT * (high - low)
+    rows.append([(cx + (p[0] - cx) * 0.9, cy + (p[1] - cy) * 0.9, deep) for p in bot])
+    uvs.append([(u, -2.0 * SKIRT) for u, _v in uvs[-1]])           # (the picture carried on down, as over the rock)
+    rows.append([(cx, cy, deep)] * len(bot))
+    uvs.append([(u, -2.0 * SKIRT - 0.6) for u, _v in uvs[-1]])
+    parts = [{'shape': 'field', 'rows': rows, 'uv': uvs, 'look': 'basalt', 'closed': True, 'facing': 'out'},
              {'shape': 'solid', 'points': hull[0], 'faces': hull[1], 'material': 'stone'}]
-    return {'name': name, 'looks': {'basalt': look('island/basalt', tile=120)}, 'parts': parts}
+    # (faces not cut finer for shade: the cuts left T-joins, open edges by count)
+    return {'name': name, 'looks': {'basalt': look('island/basalt', tile=120)}, 'parts': parts, 'step': 1e18}
+
+
+SKIRT = 0.6     # (how far a lava rock's sides go on down under its foot, of its height)
 
 
 def _hull_of(points):
@@ -590,7 +733,7 @@ def _sheeted(key, fn):
         desc = fn()
         names = [k for k, v in desc['looks'].items() if not v.get('glow')]
         cols, rows = _sheet_grid(len(names))
-        S = SHEET_CELL
+        S = desc.get('sheet_cell', SHEET_CELL)          # (a piece seen close, board by board, has bigger cells)
         srcs = [modelsets.TEXTURES[_tex_name(desc['looks'][k]['tex'])]() for k in names]
         see_through = any(getattr(src, 'a', None) for src in srcs)
         out = tp.Canvas(cols * S, rows * S)

@@ -69,3 +69,20 @@ if g:
           not {q.cell for q in g['made']} & set(g['walk']['missing']), len(g['walk']['missing']))
     out = kocave.ops(G, kits, 8, 6, 1, store, cache, sv)
     check('as changes for a mod: pieces, things, the way out marked', out.get('ops') and sum(1 for o in out['ops'] if o.get('exit')) == 1 and len(out['inside']) == 6)
+
+# ---------- Pele's Pipe, as the user decided it ----------
+check('its name and marker: Pele\'s Pipe, a cave marker', kocave.NAME == "Pele's Pipe" and kocave.MARKER_TYPE == 5)
+out = kocave.ops(G, kits, kocave.SIZE[0], kocave.SIZE[1], 1, store, cache, sv)
+check('laid, furnished and walked', 'ops' in out, out.get('note', ''))
+if 'ops' in out:
+    g = out['g']
+    f = g['furnished']
+    check('the old camp, the game\'s loot and a few creatures stood on its floor', f['camp'] >= len(kocave.CAMP) - 1 and f['loot'] >= 3 and 1 <= f['creatures'] <= 3, str(f))
+    far = kocave._squares_from_mouth(g)
+    st = g['ts'].step
+    fire = next(it for it in g['items'] if G.edid(G.from_key(it.key)) == 'NVFirePitA')
+    sq = (int(round(fire.p[0] / st)), int(round(fire.p[1] / st)))
+    check('the camp in the square furthest in', far.get(sq) == max(far.values()), str((far.get(sq), max(far.values()))))
+    w = g['walk_furnished']
+    check('… and nothing it brought shuts any of the cave off or makes a hole', not w['escaped'] and not w['edges'] and set(w['missing']) <= set(g['walk']['missing']))
+    check('no notes yet (their words are the user\'s)', not any(G.forms[G.from_key(it.key)][1].tag == 'NOTE' for it in g['items']))

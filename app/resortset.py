@@ -44,11 +44,15 @@ def _signs():
 
 
 modelsets.TEXTURES.update({
-    'resort/lanai_seafoam': lambda: tw.facade_sheet(front=SEAFOAM, bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=600),
-    'resort/lanai_open': lambda: tw.facade_sheet(bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=601),
-    'resort/window_peach': lambda: tw.facade_sheet(wall=PEACH, kind='window', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=602, under=(196, 214, 204)),
-    'resort/window_cream': lambda: tw.facade_sheet(kind='window', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=603),
-    'resort/motel': lambda: tw.facade_sheet(wall=tp.CREAM, front=tp.TURQUOISE, kind='motel', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=604),
+    'resort/lanai_seafoam': lambda: tw.facade_sheet(front=SEAFOAM, bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=600, lit=tw.LIT_HOTEL),
+    'resort/lanai_open': lambda: tw.facade_sheet(bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=601, lit=tw.LIT_HOTEL),
+    'resort/window_peach': lambda: tw.facade_sheet(wall=PEACH, kind='window', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=602, under=(196, 214, 204), lit=tw.LIT_HOTEL),
+    'resort/window_cream': lambda: tw.facade_sheet(kind='window', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=603, lit=tw.LIT_HOTEL),
+    # (Coral Crescent shows only these sheets' first floors: more of their rooms lit, so its face reads as the others')
+    'resort/window_cream_busy': lambda: tw.facade_sheet(kind='window', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=603, lit=0.45),
+    'resort/lanai_open_busy': lambda: tw.facade_sheet(bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=601, lit=0.45),
+    'resort/motel': lambda: tw.facade_sheet(wall=tp.CREAM, front=tp.TURQUOISE, kind='motel', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=604, lit=tw.LIT_HOTEL),
+    'resort/motel_lived': lambda: tw.facade_sheet(wall=tp.CREAM, front=tp.TURQUOISE, kind='motel', bays=tw.FRONT_BAYS, floors=tw.FRONT_BAYS, size=tw.FRONT_SIZE, seed=604, lit=0.6),          # (a motel's window is small in its bay: more of them lit to read as lived in)
     'resort/far_seafoam': lambda: tw.far_sheet(front=SEAFOAM, size=128, seed=605),
     'resort/far_open': lambda: tw.far_sheet(size=128, seed=606),
     'resort/far_peach': lambda: tw.far_sheet(wall=PEACH, size=128, seed=607),

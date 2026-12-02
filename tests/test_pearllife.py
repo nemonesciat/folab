@@ -40,3 +40,10 @@ check('lines under the activities\' priority', L.PRIORITY < 55)
 check('money is cells or kala, never caps', not any('cap' in v.lower() for v in L.W.values()))
 check('new people: role names, one editor ID each', len({v[0] for v in L.NEW.values()}) == len(L.NEW))
 check('short lines (a subtitle or two)', all(len(v) <= 160 for v in L.W.values()), max(len(v) for v in L.W.values()))
+
+
+MOJAVE_FOOD = ('SSBottleFull', 'NVAtomicCocktail', 'BrahminSteak', 'Iguana', 'Squirrel', 'Gecko', 'Mantis', 'Cactus', 'Mesquite',
+               'Pinyon', 'BananaYucca', 'Sarsaparilla', 'Caravan', 'Vendor')
+check('the bar sells the island\'s food and plain drinks, nothing from the Mojave',
+      not [e for e, _t, _n in L.BAR_STOCK if any(w.lower() in e.lower() for w in MOJAVE_FOOD)]
+      and any(e.startswith('FOLab') for e, _t, _n in L.BAR_STOCK))

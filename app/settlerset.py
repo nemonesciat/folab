@@ -37,7 +37,7 @@ modelsets.TEXTURES.update({
     'settler/plaster': lambda: tw.render(PLASTER, under=PLASTER_UNDER, size=512, seed=604, peel=0.3),
     'settler/gold': lambda: tp.painted_metal(GOLD, seed=605, rust=0.06),
     'settler/plate': lambda: tw.steel((98, 100, 98), size=256, seed=606, rust=0.5),
-    'settler/stone': lambda: tp.lava_rock(seed=608),
+    'settler/stone': lambda: dressed_stone(seed=608),
     'settler/hull': lambda: tw.hull_rust(size=512, seed=610, paint=(64, 60, 56)),
     'settler/hull_red': lambda: tw.hull_rust(size=512, seed=611, paint=(112, 44, 36)),
     'settler/deck': lambda: tw.steel((84, 78, 70), size=256, seed=612, rust=0.6),
@@ -47,9 +47,40 @@ modelsets.TEXTURES.update({
     'settler/teal': lambda: tw.wood(TEAL, size=256, seed=615, count=3, paint_left=0.75),
     'settler/lattice': lambda: lattice(seed=616),
     'settler/tiles': lambda: tw.clay_tiles(size=512, seed=617, colour=(96, 92, 86)),
+    'settler/earth': lambda: tp.concrete((92, 72, 52), size=128, seed=619),
 })
 
 TEAL = (52, 104, 96)
+
+
+def dressed_stone(size=256, seed=608, courses=4, across=3):
+    """Dressed grey stone in courses, for the footings, post bases and the halls' terraces (the user, 22 Nov 2026, of the
+    black lava stone that was here: "as if proud people live here"): blocks of one warm grey, a little lighter or darker
+    each, fine joints, chisel-worked faces; the walls' plaster's grey, a shade deeper."""
+    import random as _r
+    rnd = _r.Random(seed)
+    c = tp.Canvas(size, size)
+    grain, big = tp.Noise(seed, 64), tp.Noise(seed + 1, 8)
+    rh, cw = size / courses, size / across
+    tone = {(r, k): rnd.uniform(-1, 1) for r in range(courses) for k in range(across + 1)}
+
+    def fn(x, y):
+        r = int(y // rh)
+        off = cw / 2 if r % 2 else 0.0
+        xx = (x - off) % size
+        k = int(xx // cw)
+        edge = min(xx - k * cw, (k + 1) * cw - xx, y - r * rh, (r + 1) * rh - y)
+        g = grain.at(x * 64.0 / size, y * 64.0 / size)
+        b = big.at(x * 8.0 / size, y * 8.0 / size)
+        if edge < 2.0:
+            return (126 + 8 * b, 121 + 8 * b, 112 + 6 * b), 0.25
+        t = tone[(r, k % across)]
+        f = 1.0 + 0.05 * t + 0.08 * (g - 0.5) + 0.05 * (b - 0.5)
+        rim = min(1.0, (edge - 2.0) / 5.0)
+        f *= 0.9 + 0.1 * rim
+        return (170 * f, 165 * f, 154 * f), 0.4 + 0.15 * rim + 0.06 * (g - 0.5)
+    c.paint(fn)
+    return c
 
 
 def lattice(size=256, seed=616, cells=6):
@@ -78,7 +109,8 @@ def _looks():
             'plaster': look('settler/plaster', tile=320), 'gold': look('settler/gold', tile=64), 'plate': look('settler/plate', tile=160),
             'stone': look('settler/stone', tile=160), 'hull': look('settler/hull', tile=480), 'hull_red': look('settler/hull_red', tile=480), 'hull_blue': look('settler/hull_blue', tile=480),
             'deck': look('settler/deck', tile=200), 'house': look('settler/house', tile=200), 'dark': look('settler/dark', tile=96),
-            'teal': look('settler/teal', tile=96, turned=True), 'lattice': look('settler/lattice'), 'tiles': look('settler/tiles', tile=200)}
+            'teal': look('settler/teal', tile=96, turned=True), 'lattice': look('settler/lattice'), 'tiles': look('settler/tiles', tile=200),
+            'earth': look('settler/earth', tile=96)}
 
 
 def _box(P, size, at, lk, solid=True, turn=None, far=False, **faces):
@@ -103,6 +135,7 @@ PITCH = 0.62                    # (a roof's rise for its half-depth: about 32 de
 CURVE = 1.7                     # (steep at the ridge, flat at the eave: z falls as 1 - (1 - v) ** CURVE)
 ROWS = (0.0, 0.12, 0.25, 0.38, 0.5, 0.62, 0.74, 0.86, 1.0)
 ALONG = 15
+ROWS_FAR, ALONG_FAR = (0.0, 0.35, 0.7, 1.0), 5      # (a far model's roof: the distant blocks hold 65,000 corners each)
 
 
 def _profile(h, rise, v):
@@ -125,9 +158,13 @@ def roof(P, W, D, z0, lk='iron', over=60.0, horn=150.0, solid=False, far=True, e
         sw = max(0.0, (u - 0.35) / 0.65) ** 2
         across, drop = _profile(h, rise, v)
         return (x, sgn * (across + 0.45 * horn * v * v * sw), top - drop + horn * v * v * sw)
+    xs_far = [-L / 2 + L * k / (ALONG_FAR - 1) for k in range(ALONG_FAR)]
     for sgn in (-1, 1):
         rows = [[point(x, v, sgn) for x in xs] for v in ROWS]
-        P.append({'shape': 'sheet', 'rows': rows, 'look': lk, 'under_look': 'red' if board else lk, 'thick': 6.0, 'at': [0, 0, 0], 'far': far})
+        P.append({'shape': 'sheet', 'rows': rows, 'look': lk, 'under_look': 'red' if board else lk, 'thick': 6.0, 'at': [0, 0, 0]})
+        if far:                     # (afar the same sweep in a few rows: the full one was ~1,800 corners a wall, 23 Nov 2026)
+            P.append({'shape': 'sheet', 'rows': [[point(x, v, sgn) for x in xs_far] for v in ROWS_FAR], 'look': lk,
+                      'under_look': 'red' if board else lk, 'thick': 6.0, 'at': [0, 0, 0], 'far_only': True})
         if board:
             eave = [point(x, 1.0, sgn) for x in xs]
             P.append({'shape': 'sheet', 'rows': [eave, [(x, y, z - 26) for x, y, z in eave]], 'look': board, 'thick': 8.0, 'at': [0, 0, 0], 'far': False})
@@ -195,6 +232,94 @@ def wall(length=1000.0):
     _box(P, [length, 46, 300], [0, 0, 40], 'plaster')
     roof(P, length - 48, 70, 340, 'iron', over=24, horn=0, ends=False)
     return {'name': 'FOLabSettlerWall', 'looks': _looks(), 'parts': P}
+
+
+# ---------- a courtyard's things (the user, 22 Nov 2026: "make the courtyards done tastefully too, as if proud people live
+# here"): in the town's dressed stone and red, every part closed, each standing on z 0 ----------
+
+def planter():
+    """A square planter of dressed stone, earth inside a little under its rim: a small tree or a flowering shrub stands in
+    it (placed separately). 120 square, 60 high."""
+    P = []
+    _box(P, [120, 120, 14], [0, 0, 0], 'stone')
+    for sx, sy, w, d in ((0, -53, 120, 14), (0, 53, 120, 14), (-53, 0, 14, 92), (53, 0, 14, 92)):
+        _box(P, [w, d, 46], [sx, sy, 14], 'stone')
+    _box(P, [92, 92, 34], [0, 0, 14], 'earth', solid=False)
+    _box(P, [128, 128, 6], [0, 0, 60], 'stone')
+    _box(P, [92, 92, 2], [0, 0, 60], 'earth', solid=False)
+    return {'name': 'FOLabSettlerPlanter', 'looks': _looks(), 'parts': P}
+
+
+def stone_lantern():
+    """A stone lantern as old courtyards have them: a plinth, a round shaft, a square fire box with its openings in red,
+    a little iron roof with turned-up corners, a finial. About 150 high."""
+    P = []
+    _box(P, [70, 70, 16], [0, 0, 0], 'stone')
+    P.append({'shape': 'cylinder', 'r': 14, 'h': 70, 'sides': 10, 'at': [0, 0, 16], 'look': 'stone', 'solid': True, 'material': 'stone'})
+    _box(P, [56, 56, 10], [0, 0, 86], 'stone')
+    _box(P, [44, 44, 34], [0, 0, 96], 'stone', front='red', back='red', left='red', right='red')
+    roof(P, 52, 52, 130, 'iron', over=6, horn=6, far=False)
+    P.append({'shape': 'cylinder', 'r': 5, 'h': 16, 'sides': 8, 'at': [0, 0, 148], 'look': 'gold', 'solid': False, 'material': 'metal'})
+    return {'name': 'FOLabSettlerStoneLantern', 'looks': _looks(), 'parts': P}
+
+
+def well():
+    """The courtyard's well: a round stone kerb, dark water a little under its rim, two red posts and a beam with a
+    little iron roof over it. 150 across, about 260 high."""
+    P = []
+    P.append({'shape': 'cylinder', 'r': 70, 'h': 64, 'sides': 16, 'at': [0, 0, 0], 'look': 'stone', 'solid': True, 'material': 'stone'})
+    P.append({'shape': 'cylinder', 'r': 54, 'h': 2, 'sides': 16, 'at': [0, 0, 64], 'look': 'dark', 'solid': False, 'material': 'stone'})
+    for sx in (-1, 1):
+        _post(P, sx * 62, 0, 210, r=8, base=False)
+    _box(P, [150, 14, 14], [0, 0, 196], 'red', solid=False)
+    P.append({'shape': 'cylinder', 'r': 6, 'h': 110, 'sides': 8, 'at': [-55, 0, 176], 'turn': [0, 90, 0], 'look': 'red', 'solid': False, 'material': 'wood'})
+    roof(P, 170, 110, 214, 'iron', over=20, horn=24, far=False)
+    return {'name': 'FOLabSettlerWell', 'looks': _looks(), 'parts': P}
+
+
+def bench():
+    """A stone bench: a dressed slab on two blocks. 180 long, 44 high."""
+    P = []
+    for sx in (-1, 1):
+        _box(P, [30, 40, 34], [sx * 66, 0, 0], 'stone')
+    _box(P, [180, 50, 10], [0, 0, 34], 'stone')
+    return {'name': 'FOLabSettlerBench', 'looks': _looks(), 'parts': P}
+
+
+def water_jar():
+    """A big glazed water jar on a stone foot, its wooden lid on: 90 high."""
+    P = []
+    _box(P, [70, 70, 8], [0, 0, 0], 'stone')
+    P.append({'shape': 'cylinder', 'r': 26, 'h': 10, 'sides': 14, 'at': [0, 0, 8], 'look': 'dark', 'solid': True, 'material': 'stone'})
+    P.append({'shape': 'cylinder', 'r': 34, 'h': 56, 'sides': 14, 'at': [0, 0, 18], 'look': 'dark', 'solid': True, 'material': 'stone'})
+    P.append({'shape': 'cylinder', 'r': 24, 'h': 10, 'sides': 14, 'at': [0, 0, 74], 'look': 'dark', 'solid': True, 'material': 'stone'})
+    P.append({'shape': 'cylinder', 'r': 27, 'h': 5, 'sides': 14, 'at': [0, 0, 84], 'look': 'red', 'solid': False, 'material': 'wood'})
+    return {'name': 'FOLabSettlerWaterJar', 'looks': _looks(), 'parts': P}
+
+
+WALL_GAP = 260.0                    # (the side gate's opening, between its posts)
+
+
+def wall_gate(length=1000.0):
+    """A wall length with a small side gate in its middle, in `wall`'s frame so it swaps for one (the user, 22 Nov 2026: a
+    way out of the Huáng town to the freighter's landing): the wall each side as `wall`, red posts either side of an
+    opening of WALL_GAP (no footing across it: the ground walks through), a lintel and a little roof of its own over it."""
+    P = []
+    half = (length - WALL_GAP) / 2 - 40.0
+    for sx in (-1, 1):
+        cx = sx * (WALL_GAP / 2 + 40.0 + half / 2)
+        _box(P, [half, 70, 40], [cx, 0, 0], 'stone')
+        _box(P, [half, 46, 300], [cx, 0, 40], 'plaster')
+        sub = []
+        roof(sub, half - 24, 70, 340, 'iron', over=24, horn=0, ends=False)
+        for q in sub:
+            q['at'][0] += cx
+        P += sub
+        _post(P, sx * (WALL_GAP / 2 + 20.0), 0, 380, r=20.0)
+    _box(P, [WALL_GAP + 80, 36, 30], [0, 0, 330], 'red', solid=False)
+    _box(P, [WALL_GAP + 40, 30, 22], [0, 0, 290], 'teal', solid=False, bottom='red')
+    roof(P, WALL_GAP + 80, 150, 390, 'iron', over=30, horn=40)
+    return {'name': 'FOLabSettlerWallGate', 'looks': _looks(), 'parts': P}
 
 
 def screen():
@@ -343,7 +468,11 @@ def freighter(name='FOLabSettlerFreighter', house=(2250.0, 3050.0), hatches=(-26
 
 
 PIECES = {'settler_gate_%d' % n: ('Settlers\' gate %d' % n, (lambda n=n: gate(n))) for n in range(1, 6)}
-PIECES.update({'settler_wall': ('Settlers\' courtyard wall', wall), 'settler_screen': ('Settlers\' screen wall', screen),
+PIECES.update({'settler_planter': ('Settlers\' stone planter', planter), 'settler_stone_lantern': ('Settlers\' stone lantern', stone_lantern),
+               'settler_well': ('Settlers\' courtyard well', well), 'settler_bench': ('Settlers\' stone bench', bench),
+               'settler_water_jar': ('Settlers\' water jar', water_jar)})
+PIECES.update({'settler_wall': ('Settlers\' courtyard wall', wall), 'settler_wall_gate': ('Settlers\' wall with a side gate', wall_gate),
+               'settler_screen': ('Settlers\' screen wall', screen),
                'settler_hall': ('Settlers\' hall', hall), 'settler_hall_red': ('Settlers\' hall, red roof', lambda: hall(1300, 700, 380, True)),
                'settler_freighter': ('The settlers\' freighter', freighter),
                'settler_flotilla_ship': ('The Flotilla\'s ship', lambda: freighter(**FLOTILLA_SHIP))})

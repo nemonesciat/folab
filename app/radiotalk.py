@@ -52,7 +52,19 @@ import recordio
 import scriptc
 
 SINCE = 'iSince'
+READY = 'iNewsReady'          # (radionews.py: 1 while the station has news to give)
 HEARD = 'iHeard%d'
+# Hosts the user chose by ear (voicegen.speak_host): Radio Atoll's, 22 Nov 2026, "M + 1 semitone" of
+# D:\FOLab-radio-chatter\listen4.html: "an eternally tipsy male, middle aged ... sea salt and cigar smoke in his lungs ...
+# smooth and sultry like a bourbon", deeper and older. A station's host is kept in voices.json's 'npc' under its key.
+HOSTS = {
+    'atoll': {'voice': 'am_santa*0.5+am_onyx*0.5', 'ref_pitch': -4.0, 'ref_pace': 0.8, 'ref_lively': 1.3,
+              'ref_text': ("Mm. Well now. Here we are again, you and me, and the sea doing what the sea does. I've got a glass, "
+                           "I've got a cigar, and I've got the same old records. Don't you worry about a thing. Nobody's going "
+                           "anywhere tonight."),
+              'exaggeration': 0.5, 'cfg': 0.15, 'tape': -2.8, 'on_air': True,      # (on the radio: the user, 22 Nov 2026)
+              'anchor': True, 'seed': 7, 'temperature': 0.5},                       # (one man in every line: listen7 drifted)
+}
 ZH_DEFAULT = 'zm_yunjian'         # Kokoro's Chinese voices: zf_xiaobei, zf_xiaoni, zf_xiaoxiao, zf_xiaoyi, zm_yunjian, zm_yunxi, zm_yunxia, zm_yunyang
 EVERY = 3                       # songs between talk, unless a station says otherwise
 FN = {'stage': 59, 'done': 546, 'found': 492, 'dead': 46, 'qvar': radio.GET_QUEST_VARIABLE}
@@ -104,14 +116,18 @@ def script_vars(pr, quest, extra=None):
 
 def gate_of(pr, quest, extra=None):
     """{'var', 'name', 'every'} when the station talks, else None. 'every' is read back from its talk lines."""
-    var = next((n for n, name, _i in script_vars(pr, quest, extra) if name.lower() == SINCE.lower()), None)
+    names = {name.lower(): n for n, name, _i in script_vars(pr, quest, extra)}
+    var = names.get(SINCE.lower())
     if var is None:
         return None
     for k, r in pr.records.items():
         if r['type'] == 'INFO' and recordio.field(r, 'QSTI') == quest:
             for c in qr.info_plain(r)['conditions']:
                 if c['fn'] == FN['qvar'] and c['p2'] == var and c['op'] == '>=':
-                    return {'var': var, 'name': SINCE, 'every': int(c['value'])}
+                    out = {'var': var, 'name': SINCE, 'every': int(c['value'])}
+                    if names.get(READY.lower()):        # (a newscast: radionews.py)
+                        out['ready'] = names[READY.lower()]
+                    return out
     return None
 
 
@@ -266,7 +282,8 @@ def check(gd, pr, key):
     st = radio.station(gd, pr, key)
     talk = talk_of(gd, pr, st['quest'])
     out = []
-    if talk and not any(not t['facts'] and not t['times'] for t in talk):
+    ready = (gate_of(pr, st['quest']) or {}).get('ready')        # (a newscast never goes quiet: songs play while it has no news)
+    if talk and not ready and not any(not t['facts'] and not t['times'] for t in talk):
         out.append('Every talk line waits on something, or runs out: add one that can always be said (the station\'s name, '
                    'the time of day), or the station goes quiet when talk is due and there\'s no news.')
     if talk and len(st['tracks']) < 2:
@@ -322,6 +339,9 @@ def voice_talk(gd, pr, key, line, voice=None, engine=None):
         if text.startswith('zh:'):
             secs = voicegen.write_line(base, text[3:], zh_voice, float(c['speed']), lang='zh')
             kept[str(n)] = {'text': text, 'voice': zh_voice, 'speed': c['speed'], 'path': rel, 'mood': [0, 50], 'engine': 'kokoro', 'lang': 'zh'}
+        elif c.get('host'):
+            secs = voicegen.write_line(base, text, host=c['host'])
+            kept[str(n)] = {'text': text, 'host': c['host'], 'path': rel, 'mood': [0, 50], 'engine': 'chatterbox'}
         else:
             secs = voicegen.write_line(base, text, c['voice'], float(c['speed']), float(c['pitch']), float(c['lively']), engine=engine)
             kept[str(n)] = {'text': text, 'voice': c['voice'], 'speed': c['speed'], 'pitch': c['pitch'], 'lively': c['lively'], 'path': rel,
@@ -329,6 +349,18 @@ def voice_talk(gd, pr, key, line, voice=None, engine=None):
         out.append((rel, secs))
     api_voices.save(pr, voices)
     return out
+
+
+def set_host(pr, key, host):
+    """A station's host (one of HOSTS, or None to go back to a plain voice), kept in voices.json as a character's voice."""
+    import api_voices
+    voices = api_voices.load(pr)
+    c = voices['npc'].setdefault(key, {})
+    if host:
+        c['host'] = dict(host)
+    else:
+        c.pop('host', None)
+    api_voices.save(pr, voices)
 
 
 def listing(gd, pr, key):

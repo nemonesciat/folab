@@ -69,6 +69,7 @@ class _Mesh:
         self.step = step
         self.bevel = bevel
         self.tally = []             # (unless cutting: each solid face's edges, to say what cutting at a step would make)
+        self.lean = False           # (a far model's: faces nobody sees from afar left out, as the description says)
 
     def triangles_at(self, step):
         """How many triangles the faces so far would be cut into at `step`."""
@@ -289,6 +290,14 @@ def _box(mesh, part, place):
     reach = max(hx, hy)
     above = part.get('paint') == 'above'
     b = _bevel_of(mesh, part, (x, y, z), all(v is not None for v in looks_of.values()))
+    # (no face left out, even one nobody was meant to see: it takes the part's look, or another face's. Every model of
+    # FOLab's a closed solid; the user, 22 Nov 2026: "i never want to see an incomplete shitty half model". Rounded
+    # or not as it was before, so a part keeps its outline)
+    # (but a part with every face left out is collision alone, whatever its look: drawn, it was a slab over each FOLab
+    # door's leaves and round the Kilauea's glass, 22 Nov 2026)
+    if not mesh.lean and any(v is not None for v in looks_of.values()):     # (a far model keeps them out: modelsets.far_of)
+        fill = part.get('look') or next((v for v in looks_of.values() if v is not None), None)
+        looks_of = {name: v if v is not None else fill for name, v in looks_of.items()}
     if b > 0:
         sc = [abs(float(v)) or 1.0 for v in part.get('scale', (1, 1, 1))]
         B = [min(b / sc[k], (x, y, z)[k] * 0.3) for k in range(3)]     # (in the part's own units, so it is round once stretched)
@@ -296,7 +305,7 @@ def _box(mesh, part, place):
     for name in BOX_FACES if b <= 0 else ():
         look_name = looks_of[name]
         if look_name is None:
-            continue                            # (a face nobody sees, left out)
+            continue                            # (a part drawn nowhere: collision alone)
         idx, nm, w, h = faces[name]
         look = mesh.looks.get(look_name) or {}
         n = place.normal(nm)
@@ -362,7 +371,11 @@ def _round(mesh, part, place):
             if part.get('under'):
                 mesh.face(part.get('under_look', look_name), _other_side([(place.point(p), place.normal(nm), t) for p, nm, t in quad]))
     # (cap_look: as worked out above; None once a bevelled cylinder has drawn its own)
-    if part.get('caps', True) and cap_look is not None:
+    # (ends are always drawn, 'caps': False or a None 'cap_look' notwithstanding, but for cloth ('under'), which is
+    # seen from both sides instead: every model of FOLab's closed, the user, 22 Nov 2026)
+    if cap_look is None and look_name is not None and not mesh.lean:
+        cap_look = look_name
+    if (part.get('caps', True) or not (part.get('under') or mesh.lean)) and cap_look is not None:
         cl = mesh.looks.get(cap_look) or {}
         flat = lambda p: _above(cl, p, reach) if not cl.get('tile') else _lay(cl, p[0], -p[1], 1, 1)
         if r2 > 0:
@@ -632,17 +645,22 @@ def _sheet(mesh, part, place):
         a, b = rows[max(0, i - 1)][k], rows[min(n - 1, i + 1)][k]
         c, d = rows[i][max(0, k - 1)], rows[i][min(m - 1, k + 1)]
         v = _unit3(_cross3((d[0] - c[0], d[1] - c[1], d[2] - c[2]), (b[0] - a[0], b[1] - a[1], b[2] - a[2])))
-        return v if v[2] >= 0 else (-v[0], -v[1], -v[2])
+        return v if up > 0 else (-v[0], -v[1], -v[2])
+    # (one way up for the whole sheet, the way most of it faces: turned a quad at a time, a sheet that bends past upright
+    # (a lid thrown open) turned half over and tore along the bend)
+    up = 0.0
+    for i in range(n - 1):
+        for k in range(m - 1):
+            a, b, d = rows[i][k], rows[i][k + 1], rows[i + 1][k]
+            up += _cross3((b[0] - a[0], b[1] - a[1], b[2] - a[2]), (d[0] - a[0], d[1] - a[1], d[2] - a[2]))[2]
+    up = 1 if up >= 0 else -1
     N = [[nrm(i, k) for k in range(m)] for i in range(n)]
     # (a look with no 'tile' shows its picture, or its region, once over the whole sheet)
     UL, VL = max(max(r) for r in U) or 1.0, max(max(r) for r in V) or 1.0
     for i in range(n - 1):
         for k in range(m - 1):
             quad = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
-            # (anticlockwise seen from above: turn it round if its own normal points down)
-            a, b, d = rows[i][k], rows[i][k + 1], rows[i + 1][k]
-            fn = _cross3((b[0] - a[0], b[1] - a[1], b[2] - a[2]), (d[0] - a[0], d[1] - a[1], d[2] - a[2]))
-            top = quad if fn[2] >= 0 else quad[::-1]
+            top = quad if up > 0 else quad[::-1]          # (anticlockwise seen from its upper side)
             mesh.face(up_look, [(place.point(rows[ii][kk]), place.normal(N[ii][kk]), _lay(ul, U[ii][kk], V[ii][kk], UL, VL)) for ii, kk in top])
             low = []
             for ii, kk in top[::-1]:
@@ -650,6 +668,40 @@ def _sheet(mesh, part, place):
                 low.append((place.point((p[0] - q[0] * thick, p[1] - q[1] * thick, p[2] - q[2] * thick)),
                             place.normal((-q[0], -q[1], -q[2])), _lay(dl, U[ii][kk], V[ii][kk], UL, VL)))
             mesh.face(down_look, low)
+    # (its cut edges closed: a band from the upper face down to the lower all round, seen from both sides, so it never
+    # reads as paper edge-on; the user, 22 Nov 2026: "none of our assets are supposed to have naked edges")
+    if thick <= 0 or mesh.lean:                 # (a far model: no band, nobody sees a sheet's edge from afar)
+        return
+
+    def under(ii, kk):
+        p, q = rows[ii][kk], N[ii][kk]
+        return (p[0] - q[0] * thick, p[1] - q[1] * thick, p[2] - q[2] * thick)
+    border = [((0, k), (0, k + 1)) for k in range(m - 1)] + [((n - 1, k), (n - 1, k + 1)) for k in range(m - 1)] + \
+             [((i, 0), (i + 1, 0)) for i in range(n - 1)] + [((i, m - 1), (i + 1, m - 1)) for i in range(n - 1)]
+    for (ia, ka), (ib, kb) in border:
+        a, b = rows[ia][ka], rows[ib][kb]
+        if math.dist(a, b) < 1e-6:
+            continue
+        a2, b2 = under(ia, ka), under(ib, kb)
+        e = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+        d = (a2[0] - a[0], a2[1] - a[1], a2[2] - a[2])
+        nn = _cross3(e, d)
+        if math.sqrt(sum(x * x for x in nn)) < 1e-9:
+            continue
+        nn = _unit3(nn)
+        s = math.dist(a, b)
+        corners = [(place.point(a), place.normal(nn), _lay(dl, 0.0, 0.0, UL, VL)),
+                   (place.point(b), place.normal(nn), _lay(dl, s, 0.0, UL, VL)),
+                   (place.point(b2), place.normal(nn), _lay(dl, s, thick, UL, VL)),
+                   (place.point(a2), place.normal(nn), _lay(dl, 0.0, thick, UL, VL))]
+        # (facing out, away from the sheet's inside: with the upper and lower faces it is one closed slab, every edge
+        # met once each way (open_edges); seen from both sides it met the faces' edges twice one way)
+        ii = (1 if ia == 0 else n - 2) if ia == ib else ia
+        kk = (1 if ka == 0 else m - 2) if ka == kb else ka
+        c = rows[ii][kk]
+        if sum(nn[x] * (c[x] - a[x]) for x in range(3)) > 0:
+            corners = [(p, (-q[0], -q[1], -q[2]), t) for p, q, t in corners[::-1]]
+        mesh.face(down_look, corners)
 
 
 def _field(mesh, part, place):
@@ -671,8 +723,30 @@ def _field(mesh, part, place):
         if math.sqrt(sum(x * x for x in v)) < 1e-9:
             return (0.0, 0.0, 1.0)
         v = _unit3(v)
-        return v if v[2] >= 0 else (-v[0], -v[1], -v[2])
-    N = [[place.normal(nrm(i, k)) for k in range(m)] for i in range(n)]
+        if out:
+            return v if flip > 0 else (-v[0], -v[1], -v[2])
+        return v if (v[2] >= 0) != down else (-v[0], -v[1], -v[2])
+    # ('facing': 'out' turns the whole surface one way, the way most of it faces away from its middle, not each triangle
+    # up: a boulder's sides bulge and overhang, and up-facing turned half their triangles inward, holes from outside (the
+    # lava rocks in game, 22 Nov 2026); one way for all, so neighbours always agree (a triangle at a time left slivers))
+    out = part.get('facing') == 'out'
+    down = part.get('facing') == 'down'         # (an underside: rubbleset closes its pieces with one, 22 Nov 2026)
+    flip = 1
+    if out:
+        allp = [p for row in rows for p in row]
+        mid = tuple(sum(p[c] for p in allp) / len(allp) for c in range(3))
+        vote = 0.0
+        for i in range(n - 1):
+            for k in range(m - 1):
+                a, b, d = rows[i][k], rows[i][k + 1], rows[i + 1][k]
+                if math.dist(a, b) < 1e-6:          # (a row that is one point: the next row's edge instead)
+                    a, b, d = rows[i + 1][k], rows[i + 1][k + 1], rows[i][k]
+                    fo = _cross3((d[0] - a[0], d[1] - a[1], d[2] - a[2]), (b[0] - a[0], b[1] - a[1], b[2] - a[2]))
+                else:
+                    fo = _cross3((b[0] - a[0], b[1] - a[1], b[2] - a[2]), (d[0] - a[0], d[1] - a[1], d[2] - a[2]))
+                vote += sum(fo[c] * (a[c] - mid[c]) for c in range(3))
+        flip = 1 if vote >= 0 else -1
+    N =[[place.normal(nrm(i, k)) for k in range(m)] for i in range(n)]
     P = [[place.point(p) for p in row] for row in rows]
     for i in range(n - 1):
         for k in range(m - 1):
@@ -686,7 +760,10 @@ def _field(mesh, part, place):
                 fn = _cross3((b[0] - a[0], b[1] - a[1], b[2] - a[2]), (c[0] - a[0], c[1] - a[1], c[2] - a[2]))
                 if math.sqrt(sum(x * x for x in fn)) < 1e-3:
                     continue                    # (no area: the middle of a ring)
-                if fn[2] < 0:
+                if out:
+                    if flip < 0:
+                        t = t[::-1]
+                elif (fn[2] < 0) != down:
                     t = t[::-1]
                 mesh.face(look_name, [(P[ii][kk], N[ii][kk], uvs[ii][kk]) for ii, kk in t])
 
@@ -737,6 +814,7 @@ def _step(desc, bevel):
 
 def _parts(desc, step, bevel):
     mesh = _Mesh(desc['looks'], step, bevel)
+    mesh.lean = bool(desc.get('far'))
     for part in desc['parts']:
         if part.get('far_only'):                # (in the far model alone: modelsets.far_of)
             continue
@@ -788,3 +866,38 @@ def make(desc):
     return {'nif': data, 'shapes': shapes, 'solids': mesh.solids, 'box': lo + hi,
             'triangles': sum(len(s['i']) // 3 for s in shapes),
             'textures': sorted({t for s in shapes for t in (s['tex'], s['normal']) if t})}
+
+
+def open_edges(desc):
+    """Where a description's model isn't closed: [(part number, shape, open edges)], [] when every part is a closed
+    solid or a sheet drawn from both sides (cards, fronds, sticks). Each part on its own, before its faces are cut for
+    shade, corners welded by position: an edge must be met once each way. The user, 22 Nov 2026: every model of
+    FOLab's whole, "i never want to see an incomplete shitty half model"."""
+    import collections
+    out = []
+    if desc.get('far'):
+        return out                              # (a far model, modelsets.far_of: seen from afar only, kept lean)
+    key = lambda p: (round(p[0], 2), round(p[1], 2), round(p[2], 2))
+    for k, part in enumerate(desc['parts']):
+        if part.get('far_only') and not desc.get('far'):
+            continue
+        fn = _SHAPES.get(part.get('shape'))
+        if fn is None:
+            raise nifmake.MakeError('no part called %r' % (part.get('shape'),))
+        mesh = _Mesh(desc['looks'], None, desc.get('bevel', 'auto'))
+        fn(mesh, part, _Place(part))
+        edges = collections.Counter()
+        for s in mesh.by_look.values():
+            P = s['p']
+            for i in range(0, len(s['i']), 3):
+                t = [key(P[3 * j:3 * j + 3]) for j in s['i'][i:i + 3]]
+                if len(set(t)) == 3:
+                    for j in range(3):
+                        edges[(t[j], t[(j + 1) % 3])] += 1
+        if any(edges.get((b, a), 0) != n for (a, b), n in edges.items()):
+            out.append((k, part.get('shape'), edges))
+    # (parts open alone may close together: a road's top and the underside under it, rubbleset)
+    pool = collections.Counter()
+    for _k, _s, edges in out:
+        pool.update(edges)
+    return [(k, sh, n) for k, sh, n in ((k, sh, sum(max(0, c - pool.get((b, a), 0)) for (a, b), c in edges.items())) for k, sh, edges in out) if n]

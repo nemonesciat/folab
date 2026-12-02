@@ -48,9 +48,36 @@ for k in I.PIECES:
         b = m['box']
         # (the footprint within a fifth of the game's each way and 40 units; the clothesline's poles are lower than Bitter Springs')
         near = all(abs(b[i] - g['box'][i]) <= max(40.0, 0.2 * (g['box'][i % 3 + 3] - g['box'][i % 3])) for i in (0, 1, 3, 4))
-        foot = abs((b[2] + lift) - g['box'][2]) <= 30 if k != 'clothesline' else b[2] <= 5
+        if k in I.ROCKS:            # (a rock's skirt goes on down under its foot: at least as deep as the game's)
+            foot = b[2] + lift <= g['box'][2] + 30
+        else:
+            foot = abs((b[2] + lift) - g['box'][2]) <= 30 if k != 'clothesline' else b[2] <= 5
         check('%s stands in %s\'s footprint' % (k, e), near and foot, (b, g['box'], lift))
         check('%s draws in no more shapes than %s' % (k, e), len(shapes) <= max(g['shapes'], 2), (len(shapes), g['shapes']))
+
+
+def open_edges(shapes):
+    """Edges not shared by exactly two triangles, and edges two triangles run the same way (one turned inside out)."""
+    opened = flipped = 0
+    for s in shapes:
+        p = s['p']
+        key = lambda i: (round(p[3 * i], 2), round(p[3 * i + 1], 2), round(p[3 * i + 2], 2))
+        runs = {}
+        idx = s['i']
+        for t in range(0, len(idx) - 2, 3):
+            a, b, c = key(idx[t]), key(idx[t + 1]), key(idx[t + 2])
+            for u, v in ((a, b), (b, c), (c, a)):
+                runs.setdefault((min(u, v), max(u, v)), []).append(u < v)
+        opened += sum(1 for r in runs.values() if len(r) != 2)
+        flipped += sum(1 for r in runs.values() if len(r) == 2 and r[0] == r[1])
+    return opened, flipped
+
+
+# (rocks are closed solids, every face out: one stood at scale 6.7 on a hillside showed as open sheets, 22 Nov 2026)
+for k in I.ROCKS:
+    o, f = open_edges(nif.mesh_from_nif(made[k]['nif']))
+    check('%s is closed: no open edge, no face turned in' % k, o == 0 and f == 0, (o, f))
+
 far = made['tarp_shelter'].get('far')
 check('the shelter has a far model, much lighter, solid', bool(far) and far['triangles'] < made['tarp_shelter']['triangles'] / 3
       and not [s for s in nif.mesh_from_nif(far['nif']) if s.get('alpha')], far and far['triangles'])

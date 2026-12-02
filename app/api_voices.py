@@ -205,9 +205,12 @@ def line_info(gd, pr, key, voices=None):
         there = os.path.isfile(os.path.join(library.assets_dir(pr), rel + '.ogg'))
         mood = _mood_key(r)
         c = out['choice']
-        changed = had and (had.get('text') != r['text'] or had.get('path') != rel or had.get('mood', [0, 0]) != mood
-                           or any(had.get(f) != c[f] for f in ('voice', 'speed', 'pitch', 'lively'))
-                           or had.get('engine', 'kokoro') != out['engine'])
+        if had and had.get('lang') == 'zh':     # (spoken in Mandarin, its pinyin kept: huangland; the voice is its own)
+            changed = had.get('text') != r['text'] or had.get('path') != rel
+        else:
+            changed = had and (had.get('text') != r['text'] or had.get('path') != rel or had.get('mood', [0, 0]) != mood
+                               or any(had.get(f) != c[f] for f in ('voice', 'speed', 'pitch', 'lively'))
+                               or had.get('engine', 'kokoro') != out['engine'])
         state = 'none' if not there or not had else ('old' if changed else 'done')
         out['responses'].append({'number': r['number'], 'text': r['text'], 'path': rel, 'state': state,
                                  'emotion': mood[0], 'strength': int(r.get('strength', 50))})
@@ -280,6 +283,12 @@ def voice_line(gd, pr, key, voices=None):
         if not r['text'].strip():
             continue
         base = os.path.join(root, r['path'])
+        had = kept.get(str(r['number'])) or {}
+        if had.get('lang') == 'zh' and had.get('say') and had.get('text') == r['text']:
+            # (a Mandarin line stays Mandarin: its pinyin spoken again in its own voice)
+            voicegen.write_line(base, had['say'], had['voice'], float(had.get('speed', 0.9)), lang='zh')
+            kept[str(r['number'])] = dict(had, path=r['path'])
+            continue
         if engine == 'chatterbox':
             voicegen.write_line(base, r['text'], c['voice'], float(c['speed']), float(c['pitch']), float(c['lively']),
                                 engine='chatterbox', feeling=feeling_of(r['emotion'], r['strength']))

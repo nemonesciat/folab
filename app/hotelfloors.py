@@ -65,7 +65,8 @@ HOTELS = {
                        'gang': {'like': ['Vault3a', 'Vault3c', '1ENeonSignFactory'], 'said': 'Fiends'}},
     'moana': {'label': 'The Moana', 'tag': 'Moana', 'kit': MADRE, 'like': 'Lucky38SuiteFloor22',     # (not the Sierra Madre's red air)
               'floors': ('function', 'service', 'guest', 'top'),
-              'gang': {'like': ['Vault19a'], 'said': 'Powder Gangers'}},
+              'gang': {'like': ['Vault19a'], 'said': 'Powder Gangers'},
+              'court': True},       # (the user, 23 Nov 2026: the Kahuna rules Waikiki, so the Moana is lived in: ourpeople.court_ops)
     'kilauea': {'label': 'The Kilauea', 'tag': 'Kilauea', 'kit': L38, 'like': 'Lucky38SuiteFloor22',
                 'floors': ('function', 'service', 'guest', 'guest', 'top'),
                 'gang': {'like': ['Vault74a', 'Vault3b'], 'said': 'raiders'}},
@@ -599,7 +600,10 @@ def make(gd, pr, hotel, seed=1, concept=None):
         places.append({'name': name, 'label': full, 'kind': kind, 'arrive_in': _arrive(F.ts, F.plan, *F.plan.exit), 'arrive_up': _arrive(F.ts, F.plan, F.lift[1], F.lift[2])})
         who = dict(table[kind]['people'])
         if not concept and kind in ('guest', 'top'):
-            who.update(like=H['gang']['like'], said=H['gang']['said'])
+            if H.get('court'):
+                who = None                  # (the court's people, not a gang: ourpeople.court_ops places them)
+            else:
+                who.update(like=H['gang']['like'], said=H['gang']['said'])
         people[name] = who
         report.append(dict(F.report, place=full))
     # (each floor's lift up to the next floor's way in, and that back down to the lift)
@@ -633,6 +637,22 @@ def navmesh_ops(gd, pr, made, names):
     return out, rep
 
 
+def _ours(gd, pr, ops):
+    """Only Waikiki's own people (ourpeople): a gang's man placed as one of the mod's pirates, anyone else of the game's
+    left out."""
+    import ourpeople
+    out, n = [], 0
+    for o in ops:
+        if o.get('op') == 'add':
+            b = ourpeople.own_base(gd, pr, o.get('base'), n)
+            n += 1
+            if not b:
+                continue
+            o = dict(o, base=b)
+        out.append(o)
+    return out
+
+
 def people_ops(gd, pr, made, names, seed=1):
     """After the navmeshes are applied: who holds each floor, as ops (populate's plan and apply, the game's own people
     for places like it), nobody within KEEP_CLEAR of where you arrive. ({'op': 'add'} ops, {place: what was placed})."""
@@ -643,6 +663,9 @@ def people_ops(gd, pr, made, names, seed=1):
         if not ck:
             continue
         who = made['people'][n]
+        if not who:
+            rep[n] = "the court's people (ourpeople.court_ops)"
+            continue
         body = {'cell': ck, 'like': who['like'], 'who': who['who'], 'busy': who['busy'], 'seed': seed * 31 + k, 'skip': list(L.NOT_PLACED), 'difficulty': 'auto'}
         got = populate.plan(gd, pr, None, body)
         rows = got.get('rows') or []
@@ -660,6 +683,7 @@ def people_ops(gd, pr, made, names, seed=1):
         populate.apply(gd, pr, None, collect, body2)
         up = a['up']
         kept = [o for o in mine if o.get('op') != 'add' or math.hypot(o['p'][0] - up[0], o['p'][1] - up[1]) > KEEP_CLEAR or abs(o['p'][2] - up[2]) > 200]
+        kept = _ours(gd, pr, kept)
         ops += kept
         rep[n] = {'placed': sum(1 for o in kept if o.get('op') == 'add'), 'who': who['said'], 'model': got.get('model')}
     return ops, rep

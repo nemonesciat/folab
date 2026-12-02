@@ -40,7 +40,8 @@ check('triangles apart are joined without any turning over', sorted(turn(t) for 
 # --- the two pieces ---
 gd = gamedata.GameData()
 game = nif.Nif(gd.read_file('meshes\\clutter\\junk\\nvsandwichboard02.nif'))
-want_tris = {'kiosk': 736, 'umbrella': 210}         # (the kiosk's boards are surfboards since 21 Nov 2026, not flat discs)
+want_tris = {'kiosk': 912, 'umbrella': 210}         # (the kiosk's boards are surfboards since 21 Nov 2026, not flat discs;
+#                                                     every face drawn since 22 Nov: the user's "never ... half model")
 made = {}
 check('the set lists its pieces', set(modelsets.PIECES) >= {'kiosk', 'umbrella', 'palm_tall', 'banana', 'hibiscus', 'dune_grass'})
 for piece in ('kiosk', 'umbrella'):
@@ -153,7 +154,9 @@ check('a static of the mod\'s own, drawn with the mod\'s own mesh', rec['type'] 
       and recordio.field(rec, 'MODL') == 'folab\\beach\\kiosk.nif')
 check('the game\'s files are looked for in the mod first', gd.find_file('meshes\\folab\\beach\\kiosk.nif') == 'your mod'
       and gd.read_file('meshes\\folab\\beach\\kiosk.nif') == k['nif'] and all(gd.find_file(f) == 'your mod' for f in info['files']))
-check('its bounds are the mesh\'s', library.bounds_of(k['nif']) == info['box'])
+mb = library.bounds_of(k['nif'])
+check('its bounds are the mesh\'s, but for its footing under the ground (modelsets.footed: the bounds keep its own foot)',
+      mb[:2] == info['box'][:2] and mb[3:] == info['box'][3:] and mb[2] <= -modelsets.FOOT_DOWN < 0 <= info['box'][2] + 1, (mb, info['box']))
 ops2, info2 = modelsets.put(pr, 'kiosk')
 check('asked for again, the same record serves', ops2 == [] and info2['key'] == keys[0])
 check('nothing was written into the game', in_game() == game_before)

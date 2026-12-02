@@ -47,12 +47,25 @@ SKY = {1: OVERCAST, 2: 'FOLabSquallWeather', 3: 'FOLabStormWeather', 4: 'FOLabHu
 BIG_STEPS = [
     (2, 1, 1.0), (1, 0, 2.0), (2, 1, 1.0), (1, 0, 2.0),          # squall bands before (6 h)
     (2, 1, 2.0),                                                # building
-    (3, 2, 6.0), (4, 3, 3.0), (3, 2, 6.0),                      # storm, the hurricane peak, storm
+    (3, 2, 6.0), (4, 3, 6.0), (3, 2, 6.0),                      # storm, the hurricane peak (6 h: the user, 25 Nov), storm
     (2, 1, 1.0), (1, 0, 2.0), (2, 1, 1.0), (1, 0, 2.0),          # squall bands after (6 h)
     (1, 0, 2.0),                                                # clearing
 ]
 # a squall: (sky, rain, hours); the middle one's hours are SQUALL_MIN + SQUALL_SPAN * chance
 SQUALL_STEPS = [(1, 0, 0.5), (2, 1, None), (1, 0, 0.5)]
+PEAK_STEP = 6
+# the rain on you: persistent refs of the mod's own in the island world (RAIN_REFS: the script's ref variable -> editor ID,
+# and the activator each is of). A ref made by PlaceAtMe at the game's start was made where the player stood then, Doc
+# Mitchell's house before the mod's own new game moved them, and MoveTo never brought it out: the user's saves of
+# 23-25 Nov still had all four there, so the sideways rain never showed. Honest Hearts keeps its rain this way.
+RAIN_REFS = {'sheets': ('FOLabStormSheetsRef', 'FOLabStormSheets'), 'scud': ('FOLabStormScudRef', 'FOLabStormScud'),
+             'fury': ('FOLabStormFuryRef', 'FOLabStormFury'), 'squall': ('FOLabSquallSheetsRef', 'FOLabSquallSheets')}
+# the Storm Conch's menu (stormfix.py): its buttons in order, each what `force` is set to (0: nothing). The console does
+# the same: set FOLabStormQuest.force to 1 (a squall now), 2 (a big storm from its start), 3 (straight to the peak),
+# 4 (clear the sky).
+CONCH_MENU = 'FOLabStormConchMenu'
+CONCH_BUTTONS = [('Bring a squall', 1), ('Bring a big storm', 2), ('Straight to the hurricane', 3), ('Clear the sky', 4),
+                 ('Put it away', 0)]
 
 REAL = {
     'squall_min': 1.0, 'squall_span': 1.0,          # (hours: a squall's rain 1 to 2 h)
@@ -84,10 +97,12 @@ WRACK_LATE = 1.0
 
 
 def script_source(L=REAL, name='FOLabStormScript', world=WORLD, views=VIEW_WORLDS, view_parent='FOLabStormViewRain',
-                  wrack=None, shelter=None):
+                  wrack=None, shelter=None, rain_refs=True, conch=None):
     """The quest script, as text (CRLF lines). Only plain commands: nv-rs runs no extender. wrack: the editor ID of the
     persistent parent of the beach's wrack (switched on after a big storm); shelter: a global's editor ID, 1 while
-    people should be indoors. Their variables are declared last, so a save made before them keeps its values."""
+    people should be indoors. Their variables are declared last, so a save made before them keeps its values.
+    rain_refs: the rain on you is the persistent refs of RAIN_REFS (else made by PlaceAtMe, as before 25 Nov); a save
+    from before is moved over once (`ver`). conch: the conch's menu (a MESG with CONCH_BUTTONS); `force` works without."""
     h = lambda hours: _f(hours / 24.0)
     T = []
     a = T.append
@@ -104,24 +119,35 @@ def script_source(L=REAL, name='FOLabStormScript', world=WORLD, views=VIEW_WORLD
     if wrack:
         a('short wrack')
         a('float wrackgone')
+    if rain_refs:
+        for v in ('ver', 'force', 'conch', 'btn'):
+            a('short %s' % v)
     a('')
     a('begin GameMode')
     a('')
     a('\tset now to GameDaysPassed')
     a('\tif started == 0')
     a('\t\tset started to 1')
-    a('\t\tset sheets to player.PlaceAtMe FOLabStormSheets 1')
-    a('\t\tset scud to player.PlaceAtMe FOLabStormScud 1')
-    a('\t\tset fury to player.PlaceAtMe FOLabStormFury 1')
-    a('\t\tset squall to player.PlaceAtMe FOLabSquallSheets 1')
-    a('\t\tsheets.Disable')
-    a('\t\tscud.Disable')
-    a('\t\tfury.Disable')
-    a('\t\tsquall.Disable')
+    if not rain_refs:
+        for v, (_ref, acti) in RAIN_REFS.items():
+            a('\t\tset %s to player.PlaceAtMe %s 1' % (v, acti))
+        for v in RAIN_REFS:
+            a('\t\t%s.Disable' % v)
     a('\t\tReleaseWeatherOverride')
     a('\t\tset bigdue to now + %s + %s * GetRandomPercent / 100' % (_f(L['first_big_min']), _f(L['first_big_span'])))
     a('\t\tset squalldue to now + %s + %s * GetRandomPercent / 100' % (_f(L['first_squall_min']), _f(L['first_squall_span'])))
     a('\tendif')
+    if rain_refs:
+        a('\t; the rain on you is the island\'s own refs; a game from before had made its own where it began: those off')
+        a('\tif ver < 2')
+        for v in RAIN_REFS:
+            a('\t\tif %s' % v)
+            a('\t\t\t%s.Disable' % v)
+            a('\t\tendif')
+        for v, (ref, _acti) in RAIN_REFS.items():
+            a('\t\tset %s to %s' % (v, ref))
+        a('\t\tset ver to 2')
+        a('\tendif')
     a('')
     a('\t; fair: the next storm or squall due?')
     a('\tif mode == 0')
@@ -145,6 +171,48 @@ def script_source(L=REAL, name='FOLabStormScript', world=WORLD, views=VIEW_WORLD
     a('\t\tset go to 1')
     a('\tendif')
     a('')
+    if rain_refs:
+        if conch:
+            a('\t; the Storm Conch: its menu, then what was chosen')
+            a('\tif conch == 1')
+            a('\t\tset conch to 2')
+            a('\t\tShowMessage %s' % conch)
+            a('\telseif conch == 2')
+            a('\t\tset btn to GetButtonPressed')
+            a('\t\tif btn >= 0')
+            a('\t\t\tset conch to 0')
+            first = True
+            for k, (_label, f) in enumerate(CONCH_BUTTONS):
+                if f:
+                    a('\t\t\t%s btn == %d' % ('if' if first else 'elseif', k))
+                    a('\t\t\t\tset force to %d' % f)
+                    first = False
+            a('\t\t\tendif')
+            a('\t\tendif')
+            a('\tendif')
+        a('\t; forced (the conch or the console): 1 a squall now, 2 a big storm from its start, 3 straight to the peak, 4 clear')
+        a('\tif force == 1')
+        a('\t\tset mode to 1')
+        a('\t\tset step to 1')
+        a('\t\tset next to now')
+        a('\t\tset go to 1')
+        a('\telseif force == 2 || force == 3')
+        a('\t\tset mode to 2')
+        a('\t\tset step to 0')
+        a('\t\tif force == 3')
+        a('\t\t\tset step to %d' % PEAK_STEP)
+        a('\t\tendif')
+        a('\t\tset next to now')
+        a('\t\tset go to 1')
+        a('\telseif force == 4')
+        a('\t\tset mode to 0')
+        a('\t\tset sky to 0')
+        a('\t\tset rain to 0')
+        a('\t\tset bigdue to now + %s + %s * GetRandomPercent / 100' % (_f(L['big_gap_min']), _f(L['big_gap_span'])))
+        a('\t\tset squalldue to now + %s + %s * GetRandomPercent / 100' % (_f(L['squall_gap_min']), _f(L['squall_gap_span'])))
+        a('\tendif')
+        a('\tset force to 0')
+        a('')
     a('\t; a step begins where the last one ended (one a frame, so a long wait or sleep walks through them)')
     a('\tif go')
     a('\t\tset go to 0')
@@ -306,6 +374,8 @@ class Game:
         self.on = {}
         self.log = []
         self.flags = []                 # (day, the shelter flag, the wrack on) once a game minute
+        self.menu = None                # (the message last shown)
+        self.button = -1                # (the button the player will press: GetButtonPressed answers it once)
 
     def call(self, name, args, ref):
         n = name.lower()
@@ -342,10 +412,19 @@ class Game:
             return 0 if self.on.get(ref, False) else 1
         if n in ('moveto', 'setangle'):
             return 0
+        if n == 'showmessage':
+            self.menu = args[0] if args else None
+            self.log.append((self.days, n, self.menu))
+            return 0
+        if n == 'getbuttonpressed':
+            b, self.button = self.button, -1
+            return b
+        if not args and not ref and re.match(r'FOLab\w+$', name):
+            return name                     # (a form of the mod's own named in the script: a ref)
         raise KeyError('the runner knows no %s' % name)
 
 
-_ARGS = {'placeatme': 2, 'getinworldspace': 1, 'setweather': 2, 'forceweather': 2, 'getiscurrentweather': 1, 'getangle': 1,
+_ARGS = {'showmessage': 1, 'placeatme': 2, 'getinworldspace': 1, 'setweather': 2, 'forceweather': 2, 'getiscurrentweather': 1, 'getangle': 1,
          'moveto': 1, 'setangle': 2}
 _TOKEN = re.compile(r'\s*(?:(\d+\.\d*|\.\d+|\d+)|([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)|(&&|\|\||==|!=|>=|<=|[-+*/<>()]))')
 
@@ -487,7 +566,8 @@ class Script:
 def run(L=REAL, days=30.0, timescale=30.0, fps=4.0, seed=1, events=(), text=None):
     """The script run over `days` of game time. events: (at game day, what): ('wait', hours) or ('sleep', hours) jump
     the clock in one go (a single frame, as the game does after the wait menu), ('go', 'mojave'|'island'|'view'|'inside')
-    moves the player. Returns (game, samples): samples (day, mode, sky, rain, where) once a game minute."""
+    moves the player, ('set', (variable, value)) sets one of the script's (the console, the conch), ('button', n) is the
+    button pressed in the menu shown. Returns (game, samples): samples (day, mode, sky, rain, where) once a game minute."""
     s = Script(text or script_source(L))
     g = Game(seed)
     start = g.days
@@ -500,6 +580,10 @@ def run(L=REAL, days=30.0, timescale=30.0, fps=4.0, seed=1, events=(), text=None
             if kind in ('wait', 'sleep'):
                 g.days += v / 24.0
                 g.log.append((g.days, kind, v))
+            elif kind == 'set':                 # (a script variable set from outside: the console, the conch's effect)
+                s.vars[v[0].lower()] = v[1]
+            elif kind == 'button':              # (the player presses a button of the menu shown)
+                g.button = v
             else:
                 g.where = v
         s.frame(g)
@@ -645,14 +729,25 @@ def files(gd):
 # ---------- the weathers ----------
 
 GREY_GREEN = (104, 122, 106)
+STORM_CLOUDS = 'NVDLC02\\sky\\NVDLC02_StomClouds.dds'      # (Honest Hearts' storm clouds: its rain weather's top layer)
+# Each weather as the game draws it (nv-rs runs the game's own sky: fog, the ten sky and light colours, four cloud layers
+# and their colours and speeds, wind, thunder and lightning, sounds; no weather of the game has a rain model, Zion's rain
+# is activators, as ours). The user saw the peak look like a squall (23 Nov): the three were one weather with the fog a
+# little nearer. Now each step down is plainly darker and closer:
+#   fog: (day near, day far, night near, night far); dark: what the sky, sun and ambient light keep (1 as the game's);
+#   clouds: (layer 1 to 4 pictures, None: as the game's), how much of their colour they keep, (lower, upper) speed;
+#   wind; thunder (lower: more often); extra sounds.
 WEATHERS = {
-    # edid: (fog day near, far, night near, far), darkness, wind, cloud speed, thunder (lower: more often), extra sounds
-    'FOLabSquallWeather': ((200.0, 12000.0, 100.0, 9000.0), 0.9, 190, 110, 200, ('NVDLC04EmtVistaWindLP3', 'AMBNVDLC02RainAmb')),
-    'FOLabStormWeather': ((60.0, 6500.0, 40.0, 4500.0), 0.8, 255, 160, 60,
-                          ('NVDLC04EmtVistaWindLP4', 'NVDLC04EmtVistaWindLP3', 'AMBNVDLC02RainAmb')),
-    'FOLabHurricaneWeather': ((20.0, 3200.0, 10.0, 2400.0), 0.55, 255, 160, 18,
-                              ('NVDLC04EmtVistaWindLP4', 'NVDLC04EmtVistaWindLP3', 'AMBNVDLC02RainAmb', 'AMBHiddenValleySandstormLoop',
-                               'NVDLC04EmtVistaWindLP2')),
+    'FOLabSquallWeather': dict(fog=(200.0, 12000.0, 100.0, 9000.0), dark=0.9, clouds=(None, None, None, None), cloud_dark=0.9,
+                               speed=(110, 110), wind=190, thunder=200, glare=20,
+                               sounds=('NVDLC04EmtVistaWindLP3', 'AMBNVDLC02RainAmb')),
+    'FOLabStormWeather': dict(fog=(0.0, 5000.0, 0.0, 3800.0), dark=0.55, clouds=(STORM_CLOUDS, None, None, STORM_CLOUDS),
+                              cloud_dark=0.6, speed=(170, 170), wind=255, thunder=50, glare=0,
+                              sounds=('NVDLC04EmtVistaWindLP4', 'NVDLC04EmtVistaWindLP3', 'AMBNVDLC02RainAmb')),
+    'FOLabHurricaneWeather': dict(fog=(0.0, 1900.0, 0.0, 1400.0), dark=0.3, clouds=(STORM_CLOUDS, STORM_CLOUDS, STORM_CLOUDS, STORM_CLOUDS),
+                                  cloud_dark=0.35, speed=(255, 255), wind=255, thunder=10, glare=0,
+                                  sounds=('NVDLC04EmtVistaWindLP4', 'NVDLC04EmtVistaWindLP3', 'AMBNVDLC02RainAmb',
+                                          'AMBHiddenValleySandstormLoop', 'NVDLC04EmtVistaWindLP2')),
 }
 WEATHER_FROM = 'NVDLC02ZVRainWeather'
 
@@ -669,47 +764,62 @@ def _fields(sub):
 
 
 def weather_record(gd, edid):
-    """A copy of Honest Hearts' Zion rain weather made into one of ours: wind, clouds racing, fog closer, the sky's lower
-    parts grey-green and darker, thunder, our wind loops added to its sound."""
+    """A copy of Honest Hearts' Zion rain weather made into one of ours (WEATHERS): its fog, the sky, sun and ambient
+    light darkened by `dark` and the fog, lower sky and horizon grey-green, its cloud layers and their colours, cloud and
+    wind speed, no sun glare in a storm, thunder, our wind loops added to its sound."""
     import json
     import recordio
-    fog, dark, wind, clouds, thunder, sounds = WEATHERS[edid]
+    w = WEATHERS[edid]
     rec = json.loads(json.dumps(recordio.load(gd, _game_form(gd, 'WTHR', WEATHER_FROM))))
     rec['src'] = ''
     tl = sum(GREY_GREEN) / 3
+    dark, cloud_dark = w['dark'], w['cloud_dark']
     for s in rec['subs']:
         t = s['tag']
         if t == 'EDID':
             s['value'] = edid
+        elif t in ('DNAM', 'CNAM', 'ANAM', 'BNAM'):
+            pic = w['clouds'][('DNAM', 'CNAM', 'ANAM', 'BNAM').index(t)]
+            if pic:
+                s['value'] = pic
         elif t == 'DATA':
-            f = _fields(s)
-            f[0]['value'] = wind
-            f[1]['value'] = f[2]['value'] = clouds
-            f[10]['value'] = thunder
+            f = {x['name']: x for x in _fields(s)}
+            f['Wind speed']['value'] = w['wind']
+            f['Lower cloud speed']['value'], f['Upper cloud speed']['value'] = w['speed']
+            f['Sun glare']['value'] = w['glare']
+            f['Thunder frequency']['value'] = w['thunder']
         elif t == 'ONAM':
             for f, v in zip(_fields(s), (127, 0, 0, 127)):
                 f['value'] = v
         elif t == 'FNAM':
-            for f, v in zip(_fields(s), fog):
+            for f, v in zip(_fields(s), w['fog']):
                 f['value'] = v
+        elif t == 'PNAM':
+            for f in _fields(s):
+                f['value'] = int(f['value'] * cloud_dark)
         elif t == 'NAM0':
-            f = _fields(s)
-            if len(f) == 180:                    # (10 parts x 6 times x red, green, blue)
-                for part in (1, 7, 8):           # (fog, lower sky, horizon)
-                    for time in range(6):
-                        o = (part * 6 + time) * 3
-                        lum = sum(f[o + c]['value'] for c in range(3)) / 3 or 1
-                        for c in range(3):
-                            f[o + c]['value'] = min(255, int(GREY_GREEN[c] * lum / tl * dark))
-                for part in (0, 3, 4, 9):        # (upper sky, ambient, sunlight, upper clouds: darker at the peak)
-                    for time in range(6):
-                        o = (part * 6 + time) * 3
-                        for c in range(3):
-                            f[o + c]['value'] = int(f[o + c]['value'] * min(1.0, dark / 0.8))
+            by = {}
+            for f in _fields(s):
+                part, rest = f['name'].split(', ')
+                time, colour = rest.split(': ')
+                by.setdefault((part, time), {})[colour] = f
+            for (part, time), c in by.items():
+                rgb = [c[k]['value'] for k in ('red', 'green', 'blue')]
+                if part in ('Fog', 'Lower sky', 'Horizon'):
+                    lum = sum(rgb) / 3 or 1
+                    new = [GREY_GREEN[k] * lum / tl * dark for k in range(3)]
+                elif part in ('Upper sky', 'Ambient light', 'Sunlight', 'Sun', 'Stars'):
+                    new = [v * dark for v in rgb]
+                elif part in ('Lower clouds', 'Upper clouds'):
+                    new = [v * cloud_dark for v in rgb]
+                else:
+                    new = rgb
+                for k, name in enumerate(('red', 'green', 'blue')):
+                    c[name]['value'] = max(0, min(255, int(new[k])))
     snd = [s for s in rec['subs'] if s['tag'] == 'SNAM']
     at = rec['subs'].index(snd[-1]) + 1 if snd else len(rec['subs'])
-    have = {gd.edid(f): f for f, (_i, r) in gd.forms.items() if r.tag == 'SOUN' and gd.edid(f) in sounds}
-    for name in sounds:
+    have = {gd.edid(f): f for f, (_i, r) in gd.forms.items() if r.tag == 'SOUN' and gd.edid(f) in w['sounds']}
+    for name in w['sounds']:
         if name in have:
             add = json.loads(json.dumps(snd[0]))
             fl = _fields(add)
@@ -886,6 +996,24 @@ def _pleasant(gd, pr, key):
 
 # ---------- everything for a mod ----------
 
+def rain_ref_ops(gd, acti_keys, keys, world=WORLD):
+    """(ops, extra): the rain on you as persistent refs of the island world (RAIN_REFS), off until the script wants them,
+    stood under the world's first cell (the script moves them to the player). acti_keys: {kind (ACTIVATORS): the
+    activator's key}; keys: the keys these adds will get, in RAIN_REFS' order."""
+    w = _world(gd, world)
+    grid = gd.grid(w)
+    xy = min(grid)
+    ck = gd.key(grid[xy])
+    by_edid = {ACTIVATORS[k]: k for k in ACTIVATORS}
+    out, extra = [], {}
+    for (v, (ref, acti)), key in zip(RAIN_REFS.items(), keys):
+        out.append({'op': 'add', 'cell': ck, 'base': acti_keys[by_edid[acti]], 's': 1.0,
+                    'p': [xy[0] * 4096.0 + 2048, xy[1] * 4096.0 + 2048, -3000.0, 0.0, 0.0, 0.0],
+                    'extra': {'persistent': True, 'edid': ref, 'props': {'disabled': True}}})
+        extra[key] = {'type': 'REFR', 'flags': 0x400 | 0x800, 'subs': [{'tag': 'EDID', 'label': 'Editor ID', 'kind': 'z', 'value': ref}]}
+    return out, extra
+
+
 def ops(gd, pr, views=True, L=REAL):
     """(ops, report): the weathers, rain activators, script and quest, and (views) the window rain round each hotel in
     its small world under one parent marker; one Undo. Nothing is changed here. The models and pictures are `files(gd)`,
@@ -909,7 +1037,8 @@ def ops(gd, pr, views=True, L=REAL):
             spots += view_spots(gd, pr, hotel, world)
     parent_name = 'FOLabStormViewRain' if spots else None
     # the keys every record_new and add below will get, in this order
-    order = list(WEATHERS) + list(ACTIVATORS) + (['parent'] + ['window%d' % k for k in range(len(spots))] if spots else []) + ['script', 'quest']
+    order = (list(WEATHERS) + list(ACTIVATORS) + (['parent'] + ['window%d' % k for k in range(len(spots))] if spots else [])
+             + ['rain:' + v for v in RAIN_REFS] + ['script', 'quest'])
     keys = dict(zip(order, aq._reserve(pr, len(order))))
     out, extra = [], {}
     for edid in WEATHERS:
@@ -930,6 +1059,9 @@ def ops(gd, pr, views=True, L=REAL):
         for ck, p in spots:
             out.append({'op': 'add', 'cell': ck, 'base': keys['window'], 'p': p, 's': 1.0,
                         'extra': {'persistent': True, 'props': {'parent': {'ref': keys['parent'], 'opposite': False, 'popin': False}}}})
+    rain_ops, rain_extra = rain_ref_ops(gd, {kind: keys[kind] for kind in ACTIVATORS}, [keys['rain:' + v] for v in RAIN_REFS])
+    out += rain_ops
+    extra.update(rain_extra)
     quest = qr.quest_record({'edid': 'FOLabStormQuest', 'script': keys['script'], 'name': '', 'flags': {'start_enabled': True},
                              'priority': 0, 'delay': 0.1, 'stages': [], 'objectives': []})
     extra[keys['quest']] = quest

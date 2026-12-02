@@ -282,9 +282,11 @@ def _boughs(piece, crown_foot, tex, normal, lumps=None):
                 P += [px + ox * r, py + oy * r, pz + oz * r]
                 N += [ox, oy, oz]
                 UV += [q / SIDES, e * 2.0]
-        for q in range(SIDES):
+        for q in range(SIDES):                  # (facing out: they faced in, 22 Nov 2026)
             a = base + q
-            I += [a, a + SIDES + 1, a + 1, a + 1, a + SIDES + 1, a + SIDES + 2]
+            I += [a, a + 1, a + SIDES + 1, a + 1, a + SIDES + 2, a + SIDES + 1]
+        import farplants                        # (both ends closed: every model of FOLab's whole, the user 22 Nov 2026)
+        farplants._ends(P, N, UV, I, [base, base + SIDES + 1], SIDES, (ax, ay, az))
     if not P:
         return None
     return {'p': P, 'n': N, 'uv': UV, 'i': I, 'tex': tex, 'normal': normal, 'gloss': 10.0, 'alpha': False, 'glow': '', 'glow_mult': 1.0}
@@ -350,7 +352,9 @@ def _palm_fronds(piece, tex, normal):
         for j in range(SEG):
             for i in range(SIDES):
                 v = base + j * (SIDES + 1) + i
-                I += [v, v + SIDES + 1, v + 1, v + 1, v + SIDES + 1, v + SIDES + 2]
+                I += [v, v + 1, v + SIDES + 1, v + 1, v + SIDES + 2, v + SIDES + 1]     # (out: they faced in, 22 Nov)
+        import farplants                        # (base and tip closed: the user 22 Nov 2026)
+        farplants._ends(P, N, UV, I, [base, base + SEG * (SIDES + 1)], SIDES, (math.cos(a), math.sin(a), 0.0))
     return {'p': P, 'n': N, 'uv': UV, 'i': I, 'tex': tex, 'normal': normal, 'gloss': 10.0, 'alpha': False, 'glow': '', 'glow_mult': 1.0}
 
 

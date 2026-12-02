@@ -78,7 +78,7 @@ the model for style, UI and approach. Python, standard library first, code in `a
 - Boat travel (`boatferry.py`, `tests/test_boatferry.py`; `docs/waikiki-boats-plan.md`, which also weighs a boat you steer):
   a boat (ACTI of the game's Boat03a, prompt "Sail") by the shore at each of `STOPS`, an arrival XMarkerHeading ashore;
   a message per stop, a trip quest (not start-enabled, stops itself) fades, `player.MoveTo`, passes `hours`. Only the
-  game's own commands (nv-rs runs no extender: its read-me). Rehearsed on a copy (`D:\FOLab-boats\boats_into_waikiki.py`);
+  game's own commands (nv-rs runs no extender: its read-me). Rehearsed on a copy (`D:\FOLab-steps-kept\FOLab-boats\boats_into_waikiki.py`);
   not yet in Waikiki or seen in game. The Waimanalo stop (Blue Lagoon, inside the settlers' road) waits on the user.
 - Quest people dressed (`questdress.py`; the user, 21 Nov 2026: "giving these quests npcs newer clothes"): the beachcomber,
   Kuliʻouʻou's seven and the doctor lose the prospector armour and hat lists (`GONE`) and wear fixed pieces (`WEARS`) of
@@ -103,6 +103,27 @@ the model for style, UI and approach. Python, standard library first, code in `a
   road halfway between where it passes Kuliouou and the Kahala; five stimpaks) and Through Makapu'u Gate (a guard of its own in the
   Lamellar Armor; walk to the last gate by the settlers' ship and back; FOLab's dao). Script names rewards by editor ID. One Undo each.
   Rehearsed on a copy; not yet in Waikiki.
+- Kahuna Palms, the ghouls' tower (`ghoultower.py`, `tests/test_ghoultower.py`; plan `docs/waikiki-ghoul-tower.md`, pictures
+  `docs/ghoul-tower/`; the user, 24 Nov 2026): the round hotel at the strip's west end as a levelled dungeon. Floors laid out
+  as a hotel's (`plan_floor`: one corridor, rooms both sides, lift lobby at one end, stairs up at the other; the high-end kit
+  has no corridor piece with doors both sides, so doors across are kept apart, and the corridor runs a square past the
+  rooms at each end), a concept for `hotelfloors.make`. Ghouls are CREA of the mod's own per floor (`GHOULS`: the quest counts
+  each floor's dead by GetDeadCount; ourpeople takes the game's creatures out of populate's), under the persistent marker
+  `MARKER_REF`; the court's people (`court_after_ops`, ourpeople's faces) its opposite. The court watchman at the locked
+  front door asks, gives the door key; back to him, the penthouse key and the marker off. The penthouse: the fourteenth floor
+  glazed (`kahuna_palms_open`) in a small world (viewworld), furnished from `PENT_THINGS` (`refurnish` on a mod that has
+  it). Its ghouls dressed (`ghouldress.py`; the user: "Ferals, make them wear hawaiians and stuff"): a feral is a CREA and
+  can't wear anything, so a look is a game dressed-feral body (ghoulvariant's torn shirt, the jumpsuit feral) retextured,
+  a CREA copy per kind and look (NIFZ), the quest's script compiled again for the new bases (`quest_again`). numpy/PIL.
+  In Waikiki since 24 Nov 2026 (the bare penthouse first); refurnish and dress steps in the shared notes; not seen in game.
+- Quests between the sides (`crossquests.py`, `tests/test_crossquests.py`; the user, 26 Nov 2026: "interfactional ... affect your
+  standing with one or the other"): Taxes Due, A Catcher Caught, Cells for Silk, Sanctuary, each moving two or more of the four
+  REPU (court, pirates, huang, guard) and Your Name on the Water's scores by the way taken (`STANDING` per ending, written into
+  the ending's stage). Lines on the game's people already placed (Zhao Lei, Linda Moreno, Marcus Bell, Kowalski, the Keeper, the
+  Kahala trader, the boatyard hand) are top-level topics of the mod's quests. `routes(real=True)` plays every way through on
+  the quests' own script text (stormsched's interpreter); 47 ways. Faces: when factionfolk's and the role pools are used up,
+  `_spare_faces` takes any unused game person of the race (Asian women were all used by 26 Nov). Step
+  `crossquests_into_waikiki.py` in the Workshop's notes; takes reused from `REUSE_FROM`. Not yet in Waikiki or seen in game.
 - Create page (`web/create.js`): items in plain fields over the same records Browse edits; "Give it to me in game"
   (`/api/give`) reuses FOLab Test.esp: its quest runs player.AddItem once (bytes as the game's Hull20GaAddScript).
 - Outside: `gamedata.py` indexes exterior cells (`ext_cells`, `grid(world)`), LAND (`land`, `land_at`, parent
@@ -304,7 +325,7 @@ the model for style, UI and approach. Python, standard library first, code in `a
   of each part in `build/<plugin>.reuse` (`espreuse.py`, SQLite) by a digest of its inputs and takes it again when they're the
   same: records, each cell's new refs, LAND (with its neighbours' ground), NAVM, the plan; byte for byte a build from scratch
   (`tests/test_espreuse.py`; Waikiki checked 21 Nov). `library.publish` and `nvrs.put_in` look at files by their folders'
-  listings (`install.scan`) and leave alone what was put there from the same unchanged file. Waikiki on a copy (D:\FOLab-quicksave):
+  listings (`install.scan`) and leave alone what was put there from the same unchanged file. Waikiki on a copy (D:\FOLab-steps-kept\FOLab-quicksave):
   an edit 12 s to 0.3 s, a build 71 s to 4-8 s, Save 11 s to 0.3 s, install into nv-rs 11.5 s to 0.8 s, opening 23 s to 16 s.
 - Grid and pivot (after Morrowind Workshop's, a tester's asks 16 Nov 2026): `web/gridview.js` is the View tab's Grid, a plane
   put down and left there (at the selection, turned to it, right-click Put the grid here, or Fit the grid to the ground
@@ -326,12 +347,49 @@ the model for style, UI and approach. Python, standard library first, code in `a
   frame: a swap of base only. DOOR records copy the replaced game door's sounds. Run once (`records_of`).
   In Waikiki (nv-rs-pad) since 22 Nov 2026 05:25, after the hotels' new floors: 460 doors, 31 lifts; not yet seen in game.
   `missing_lifts` adds a locked lift door where a hotel lobby's lift frame has none (the Royal Hawaiian's lift2, 22 Nov).
+- The Huáng's land (`huangland.py`, `huangquests.py`, `tests/test_huangland.py`; the user, 22 Nov 2026: "it should be all huang
+  around here", "they should be speaking mandarin, or broken english in some cases", paths: "right now it is all plants"):
+  `Land` (courtyards, the road from the Makapuʻu gate to the Border Post, the posts, the freighter); `clear` takes every
+  person there who isn't Huáng out (wildlife stays; source-plugin refs too; storm shelter links into their places dropped);
+  `fill` puts Nongmin and a road patrol of Shouwei where that left gaps (`face_pool`: factionfolk's faces plus the game's
+  Asian people called only by a role, `GENERIC`). Speech: `SAID` lines are pinyin with the meaning in brackets on screen
+  (`g2pzh.shown`: the game's font has no tone marks), the toned pinyin spoken by Kokoro's Chinese voices and kept in
+  voices.json as `lang` 'zh' + `say` (api_voices keeps such a line Mandarin); Zhao Lei broken English (`ZHAO`). `paths`:
+  ways searched over the ground round buildings and walls, through the gates, painted stone (`STONE`) in town and earth
+  (`EARTH`) going out, about 150 across, the layers under faded so no grass grows, plants on them out (never maize), FOLab's
+  closed basalt kerb (`huang_path_kerb`) near the courtyards; a hall is reached on its side facing the path (`toward`), the
+  fields by one way out of the walled town that the others branch off (`from_laid`), and a way more than `DETOUR` times the
+  straight line is left out. Gates, roads (game road pieces and FOLab's `FOLabRoad*`) and maize rows are walked through
+  (`Ways.passable`): roads taken for walls once sent the landing's path 12.6 km round. `landing_gate`: the path from the last
+  gate over the coast road to the freighter's canoe sheds; were a wall across it, one length swaps for settlerset's
+  `wall_gate` (closed, open only in its middle). `nav_reach` walks the mod's navmeshes, cell links included, from a to b.
+  Their land is all Waimānalo (`Land.plain`: ground under `RIDGE` reached from the courtyards, between lines across the coast
+  at the Border Post and the Makapuʻu gate; it had been a strip, and 54 outsiders stood round it, 22 Nov); two raiding parties
+  of pirates (`RAIDER`, sandbox 256) on its beach only, `pirate_audit` proves none inland. The town's ground (`town_ground`,
+  after the user's "the path looks terrible"): one turned rectangle round every settler piece paved at full strength with
+  FOLab's flagstones (`GROUNDS`, LTEX/TXST of the mod's own, no grass), smoothed by relaxing the open ground (pieces hold the
+  ground under them, raised to their foot, `FOOT_UNDER`), grass samples reaching it moved to no-grass twins (`no_grass_rules`,
+  a twin of the mod's own where the game has none), the kerbs gone; the settler 'stone' picture is `dressed_stone`, not lava.
+  Courtyards (`courtyards`, `YARD` in each hall's frame, `NUDGES` to a clear spot, `HALL_GROUND` not the roof's OBND): settlerset's
+  planter, stone lantern, well, bench, water jar (closed), drying racks, paper lanterns from the night lights at the porch
+  beams. FOLab's 3D view draws no grass blades. Steps in the shared notes: huang_widen, huang_town, huang_yards (in order). Quests (`huangquests.SPECS`): Silk for Waikiki, Pests in the Maize, Oil for
+  the Gate Guns, asked in plain English by Lin Meihua, Zhou Lan, Liu Wei (existing Huáng, named); `run_through` plays a
+  quest's script on stormsched's interpreter. In Waikiki since 22 Nov 2026 18:07, the paths 18:27; the landing's
+  path is its own step (`huang_landing_into_waikiki.py` in the shared notes). Not yet seen in game.
 - Nobody inside a building (`indoors.py`, `tests/test_indoors.py`; 22 Nov 2026: people seen through the closed Royal Hawaiian's
   glass): one check, `Buildings(gd, pr, world).inside(x, y, z)`, over the catalogue's buildings, the landmark sets' pieces (not
   towers or the statue: `NOT_CLOSED`) and FOLab's closed pieces (`CLOSED`), each by its outline from its collision (walls cut at
   body height, doorways plugged, what they enclose filled: not the box, which takes in a hotel's lawns), source-plugin refs
   included. `waikikilife.Spots.stand` (activity, factionfolk, waikikilife, sidequests, boatferry pick through it), activity's
   pier decks and `worldlife.Life.stand` refuse a spot inside. `everyone_inside` lists who stands in one now.
+- Only Waikiki's own people (`ourpeople.py`, `tests/test_ourpeople.py`; the user, 23 Nov 2026: "we shouldn't have any Mojave
+  people, actually. only our people. or new generic NPCs for the mod"): `placed` lists every game NPC_/LVLN standing in the
+  mod's cells; `ops` swaps gangs' men for the mod's pirates and children for children of its own (`Children`: a game child's
+  look by template, a face each), removes anyone else; `court_ops` gives the Moana's guest and top floors to the Kahuna's
+  court ("the Moana is lived in": guards by the doors, retainers, servants, guests by beds and chairs, on the gang's spots, new
+  faces). Builders go through `own_base` (hotelfloors' `_ours`; a hotel with `court` gets no gang) and activity's kids. Step
+  `ourpeople_into_waikiki.py` in the shared notes; in Waikiki since 23 Nov 2026 (one Undo "Only Waikiki's own people": 0 game
+  people left, 23 court people on the Moana's floors, two children); not yet seen in game.
 - Doors you can walk out of (`doorclear.py`, `tests/test_doorclear.py`; the user, 21 Nov 2026: "exiting a house placed me inside
   the building shell"): the game stands its DoorBarricade ~90-120 out in front of a door it bars, past `townbuild.SHUT_SAME`, so
   townbuild stood it in front of doors given a place too and you came out between wall and boards (274 of Waikiki's 1,732 ways
@@ -361,7 +419,20 @@ the model for style, UI and approach. Python, standard library first, code in `a
   twos, fist-sized bits; heap_c, heap_d, heap_low_c are new looks, `rubbleswap.apply(respread=True)` spreads them over what
   was swapped. Still one shape a piece; feet unchanged, so seating is as before. Far: each road piece has a `_lod.nif` (`_far_strip`, 12
   triangles, the picture once along; without it lodobj dropped the 7,211 roads from the far view); `rubbleswap.refresh(pr)`
-  writes every piece's files again and marks the far ones `modelsets.VWD`. Rebuild the distant blocks after it.
+  writes every piece's files again and marks the far ones `modelsets.VWD`. Rebuild the distant blocks after it. Closed solids
+  (the user, 22 Nov 2026: "make them closed solids so this is never ever a problem"; picture `docs/waikiki-rubble-closed.png`):
+  every piece, near and far, is closed underneath (`_underside`: a fan from its open edge in to a point under its middle,
+  field `facing` 'down'; chunks and slabs with their bottoms), `open_edges` counts edges with a triangle on one side only or
+  both turned one way, and `tests/test_rubbleset.py` fails on any. Frames and feet as before, so placement doesn't change.
+- Terrain polish (`landpolish.py`, `seatfix.py`; the user, 26 Nov 2026: "uneven places around the beaches, the lakes ... the path
+  from the beach to the road is still a little steep ... items aren't clipped into the ground ... sandbags ... hanging off the
+  roofs"; steps and pictures in the Workshop's notes, `terrain\`). `landpolish.Heights` changes land points and moves what rests
+  on moved ground (only within `ON_GROUND` of it; never `STAYS`: docks, piers, stilts, walkways). `grade_path` makes a walked line
+  one even climb (`limited`: halfway between the highest and lowest profiles no steeper than the slope), road ground held.
+  `smooth_shores` (numpy, scipy): gentle shore points off their 5 x 5 mean by `LUMP` eased, spikes down to `SHORE_DOWN`, small
+  sea-water pockets filled (`POCKET`), the water line kept (`WATER_KEEP`), roads and anything `HOLD_SIZE` across held.
+  `seatfix.survey`: small things whose model is over half under the land, past how the game sinks the same thing in the Mojave
+  (`game_sunk`), lifted no further than `HOVER`; on roofs, floating ones let down, ones over an edge moved in. Not yet seen in game.
 - Walk before navmesh (`walkcheck.py`, `tests/test_walkcheck.py`; `py -3 app/walkcheck.py [name ...]`): a set's real
   collision walked as navgen sees it (Field, Graph, erosion), from flat ground round it or given starts (a ship's
   gangway, an open hotel's `arrive_in`). Faults: `invisible` (walked on, nothing drawn within `SEEN`: the guard tower
@@ -432,9 +503,37 @@ the model for style, UI and approach. Python, standard library first, code in `a
   write over a ramp's file already in the mod (its towers were walked on the old design): the run script adds missing files only.
 - Wrecks and lookouts (`seafinds.py`, `lookouts.py`, `tests/test_seafinds.py`; `docs/waikiki-loot-plan.md`): the game's wrecks laid on the
   sea's floor by depth band (`DEPTHS`, the big hulls ~930 tall so middling is 880 down; Lake Mead's B-29 is ~1,300), along the slope with a
-  list, bedded `BED`, top `UNDER` the water; finds beside on the floor (lootplace `Seat` with `wet`), lakelurks keeping the deeper ones.
+  list, bedded `BED`, top `UNDER` the water; finds beside on the floor (lootplace `Seat` with `wet`), the island's sharklurks
+  (`FOLabSharklurk`, never a lakelurk: the user) keeping the deeper ones, none roaming alone; off the boats' places (`KEEP_OFF`, `BOATS`),
+  shallow and middling ones first along the south shore. Step `sea_into_waikiki.py` (the Workshop's notes, 26 Nov).
   Lookouts: finds on guard, bamboo, court and lifeguard towers' tops (`Tops.on_top`: a surface within `ON_TOP` of the top's level),
   sniper nests, Diamond Head's rim, the Kilauea's deck in its small world, markers at towers with none near. Rehearsed, not saved.
+- Nothing climbable in another (`climbclear.py`, `tests/test_climbclear.py`; the user, 22 Nov 2026: "you placed two scaffolds
+  through/on top of each other? please dont do this"): `Feet` is every climbable thing's footprint (`CLIMB`: ramp towers,
+  lookouts, shanties, guard, bamboo and lifeguard towers; walkways left out, they rest on what they join), its bounds turned
+  as the ref; `clash` how deep a new one stands in one. rooftops.plan asks before every ramp, lookout, shanty and camp lookout
+  (the camp lookout had been stood by the gate blind to the stacks: 7 of Waikiki's 10 camps). `part` moves the free-standing
+  one of each pair (`FREE`) with what stands on its floors to the nearest level spot clear by `GAP` and `ROOM`, plants under
+  it cleared, trying spots until a fresh navmesh reaches its hut (trials only in memory), then navmeshes the cells.
+  Never `pr.apply` for a dry run: it writes `<mod>.changes` (22 Nov a test did). Step `D:\FOLab-steps-kept\FOLab-climb\climb_into_waikiki.py`.
+- Little bonuses along the ways (`bonusfinds.py`, `tests/test_bonusfinds.py`; docs/waikiki-weak-spots-1126.md, weak spots 2-6):
+  `FINDS` per area, each with its reason; tins and lockboxes are records of the mod's own on the game's (closed) ammo box,
+  contents copied from the game container they're like (`LIKE`), a skill book inside (the books' models are open), food in
+  the dlcanch crate, magazines and paper notes on lids. `Spots` holds the doc's sense rules (`*_CLEAR`, `ROUTE`); anchors
+  are lootplace's plus trees and lava rocks (`NATURAL`, a tree's `TRUNK`), open ground only as a last resort. A note points
+  to the next find within `HINT_NEAR` ("by the palm, a fair walk south of here"). `pins` keep finds a lore terminal points
+  at; the step re-runs itself with PYTHONHASHSEED 0 so a plan is the same every run. Step `bonus_into_waikiki.py` in the
+  Workshop's notes.
+- Up the valleys (`valleyfinds.py`, `tests/test_valleyfinds.py`): bonusfinds' plan over valley `AREAS` above `MIN_Z`, a band
+  more past each of `CLIMB`, `ROUTE` 4,000, others' quest spots kept off (`AVOID`); `buildings` stocks `MOST` empty valley places
+  (not `NOT_PLACES`, nobody inside) with a locked strongbox and a safe or weapon locker, closedswap's closed copies of the game's
+  footlocker, safe and locker cabinet (`CLOSED`). Step `valleys_into_waikiki.py`, list `valley_finds.md` in the Workshop's notes.
+- No Mojave goods in containers (`islandstock.py`, `tests/test_islandstock.py`; the user, 26 Nov 2026: "no Mojave stuff"):
+  `mojave` reads a thing's name (`FULL_WORDS`) and editor ID (`EDID_PARTS`, not `NOT_MOJAVE`'s plain goods); vendor chests (`TRADES`)
+  lose every entry that reaches the Mojave (`reaches_mojave`, through levelled lists) and take island `STOCK` by trade, named for it;
+  Sunset Sarsaparilla crates (branded model) become `DRINK_CRATE` on the closed Lonesome Road crate; other Mojave containers their
+  game twin on the same model (`plain_twin`); the mod's own lists swap like for like (`LIKE`, `LIKE_ARMO`). Step
+  `islandstock_into_waikiki.py` in the Workshop's notes.
 - Held weapons (`nifmake.build_held`, `clubs.py`, `tests/test_clubs.py`): a melee weapon's model as the game lays its own out
   (measured over the machete, lead pipe, baton, bat, sledgehammers): BSXFlags 66, NiStringExtraData 'Prn' = 'Weapon' on the
   root, one convex box on layer 5 in a loose body (`_held_body`: box inertia, quality debris, the game's damping); the grip at
@@ -457,6 +556,20 @@ the model for style, UI and approach. Python, standard library first, code in `a
   reload's keys are the node's whole place (ReloadF's ##Clip starts at x 10), so `BASE_NODES` stands ours exactly there
   (`gunmake.build_gun(frames=)`, shapes still given in the gun's frame); cases fly from `BASE_CASE`. The LMG's
   ##riotMechanism is at z -0.54 too: the QLZ-87's model changed with it (Waikiki's copy is the older one).
+  Naits' and Triggerman's list (24 Nov 2026, `docs/waikiki-weapons-plan.md`, picture `docs/waikiki-weapons-concept.png`):
+  `guns.COMMON` (M14, M2 Carbine, Type 55, M1919, PPSh-41), `guns.UNIQUE` (seven Japanese antiques) and the Huáng's
+  Type 56C and Type 64s, on more ride-on guns (Dead Money's BAR, the Hunting Rifle and Boone's scoped one, the .45 Auto SMG,
+  This Machine, the Silenced .22 Pistol: `_game` takes a DLC's where FalloutNV.esm has none); `OVERRIDES` 'boost' (uniques
+  +15%), 'scope' (keeps MOD3: the Type 99 sniper), `AWAY` (parts placed where the real gun has them, not the ride-on's);
+  blades gunto, tanto (unique), dadao, guandao, qiang (the Huáng's). `weaponsplace.ops` puts them all in, one Undo: island
+  lists in copies of the military footlocker and gun cabinet swapped onto the mod's, the Huáng's lists, each unique in a copy
+  of the container at its `SPOTS` (fallback: the farthest find). Not yet in Waikiki or seen in game.
+  Looks (the user, 24 Nov 2026, after close-ups beside the game's Hunting Rifle, `docs/waikiki-weapons-textured-before.png`, after `docs/waikiki-weapons-textured.png`: "do
+  they need better textures?"): wood parts are `gunmake.rounded` (a side profile cut across in rounded rectangles, smooth
+  normals, grain along x), `guns.wood` is muted, warped growth rings with latewood, pores, oil and wear (`WOOD_PER` 24), every
+  new gun and blade has shade baked into its corners (`gunmake.bake_shade`: shade.bake at `SHADE_CELL` 0.25, y-up turned to
+  z-up, lifted by `SHADE_DEPTH`; `guns.UNSHADED`, `blades.NEW` keep the first ones' files as in Waikiki), `_screws`,
+  `_swivels`; new blades' steel is `edgesteel` (changes only across the blade: `steel` banded along it).
 - Signs (`signfont.py`, `signpaint.py`, `signart.py`, `signsheets.py`, `nifglow.py`, `tests/test_signsheets.py`; `docs/waikiki-neon-signs.md`): FOLab's own alphabet
   drawn as neon tubes, deco, brush or chisel on shaped boards, with beach pictures (palms, umbrellas, parrots, waves...). `signsheets.install` (last in `modelsets._all_sets`) redraws
   the sets' sign sheets at their old size and layout, so models need no change. `modelsets.neon` is a look lit by the picture's own glow (`_g`, `glow_path`, written by `build`);
@@ -468,8 +581,14 @@ the model for style, UI and approach. Python, standard library first, code in `a
   turned to the player's heading (the only way it reads as sideways in nv-rs); pictures in `app/stormpictures` (made by
   `tools/stormpictures.py`, numpy). `run` executes the script's own text with frames, waits and sleeps; `check` the rules.
   `fair_ops` takes only rainy/snowy weathers (kind 4, 8) out of the island's region: Zion Valley's sunny day is filed as
-  cloudy (2). Test 10's storms seen cycling in nv-rs-pad (21 Nov); in Waikiki since 21 Nov 2026 16:03 (D:\FOLab-weather11\
+  cloudy (2). Test 10's storms seen cycling in nv-rs-pad (21 Nov); in Waikiki since 21 Nov 2026 16:03 (D:\FOLab-steps-kept\FOLab-weather11\
   storms_into_waikiki.py); the hurricane peak not yet seen in game.
+  Mended (`stormfix.py`, 25 Nov 2026, the user's report "our sideways rain never appears"): the rain on you is four
+  persistent refs of the island world (`RAIN_REFS`): PlaceAtMe at the game's start made them in Doc Mitchell's house
+  (before the mod's own new game moved the player) and MoveTo never brought them out. No game weather has a rain model
+  (Zion's rain is activators); `WEATHERS` now step down plainly (light, fog, storm clouds). Peak 6 h (`PEAK_STEP`). The
+  Storm Conch (an aid item nobody has, its effect script raises the menu `CONCH_MENU`) and the console's
+  `set FOLabStormQuest.force to 1/2/3/4`; `run` takes ('set', ...) and ('button', n) events. Not yet seen in game.
   What a storm leaves (`stormafter.py`, the user's yes 21 Nov): wrack on the wet sand (`shore_points`: sand, low, the sea near;
   the game's logs, planks, tyres, broken crates, a boat now and then; refilling copies of its duffle bag, suitcases, damaged
   crates as finds), all under one persistent parent the script switches on at the storm's second half (`WRACK_STEP`) and off
@@ -477,7 +596,7 @@ the model for style, UI and approach. Python, standard library first, code in `a
   navmesh (`REACH`, `ROOM`), the game's DefaultSandboxLinkedMarker512 copied first in their packages, conditioned on the global
   FOLabStormShelter the script holds at 1 from the building step to the storm's end (set only where a walk ends). Its own
   script variables go last (a save's values keep their places). Don't remake the navmeshes health then calls out of date:
-  the wrack comes and goes, and markers don't block. In Waikiki (nv-rs-pad) since 22 Nov 2026 05:25 (D:\FOLab-weather12\
+  the wrack comes and goes, and markers don't block. In Waikiki (nv-rs-pad) since 22 Nov 2026 05:25 (D:\FOLab-steps-kept\FOLab-weather12\
   after_into_waikiki.py); not yet seen in game.
 - Island things (`islandset.py`, `islandswap.py`, `tests/test_islandset.py`; `docs/waikiki-island-things.md`, its pictures): FOLab's own
   pieces for the Mojave's commonest outdoor things (`REPLACES`: crates, lawn chair, canyon rocks, Bitter Springs' clotheslines,
@@ -485,7 +604,11 @@ the model for style, UI and approach. Python, standard library first, code in `a
   is a 'swap' of base (it reads the plugin's own refs as well as the mod's added ones, which restyle.where doesn't). One draw a
   piece: every look but the glowing ones a region of one sheet (`_sheeted`; a sheet shape without 'tile' now shows a region
   once, modelmake). Finds (`ITEMS`, `build_item`, `item_record`): loose models and records copied from the game's like item.
-  Proposal only (night of 21 Nov 2026): nothing in Waikiki until the user picks.
+  In Waikiki (nv-rs-pad) since 22 Nov 2026 ~02:00 (one Undo "Island things in place of the Mojave's, and finds": 5,050
+  swapped, 1,306 finds by `islandswap.finds_ops`); not yet seen in game. The second batch (`MORE`: mat, mailbox, palm
+  litter, board stand, net, shrine) is made, not placed. Lava rocks are closed solids (22 Nov 2026, after one at scale
+  6.7 read as open sheets): `field` 'facing': 'out', the ring's seam shared, a skirt `SKIRT` under the foot and a floor,
+  no shade cuts (`step`); the test fails on any open edge. In nv-rs-pad/next since 22 Nov ~16:55. Not yet seen in game.
 - Night lights (`nightlights.py`, `tests/test_nightlights.py`; ideas for what power means in play `docs/waikiki-night-lights.md`;
   the user, 21 Nov 2026: "tiki torches, lanterns, strings of lanterns or lights ... a reason for power to be useful"): FOLab's
   own set 'night' (paper lanterns and oil lamps hung from a hook at their origin, lantern posts, torches, fire pits, a
@@ -575,7 +698,25 @@ the model for style, UI and approach. Python, standard library first, code in `a
 - Compact plans: `Planner.attach_best` weighs every way of joining a room (`_weigh_room`, `COMPACT_*`) and tries the best in `fill` as it goes. `side_purposes` gives the rooms round a tall room what they're for (`o['dress']`). `tools/vault_measure.py` measures vaults as seen: outline, gaps, rooms that read as what they're for, repeats.
 - Kaʻau's Vault inside (`kaauvault.py`, `tests/test_kaauvault.py`, plan and open questions `docs/waikiki-vault-plan.md`): a program of the user's decided rooms (each `Spec.name`, kept in the plan as `o['name']`; kitlife lays scenes and finds by name first), `PROPOSED` ones only with `proposed=True`; story `kaau` is `given` (never drawn for other vaults) and `kept` (nothing wrecked; kitdress keeps a kept story's rooms clean: no rubble, nothing by `DIRTY_WORDS`, no failing or red lights, `DIM_WORDS`); `vault_place(better=)` prefers a back door and the reactor deepest. The user's answers of 22 Nov 2026: a council (the council chamber, the Council Key), kitchens and cold store, servants' quarters, the back door room. It is Vault 50 (`NAME`): `vaultnumber.py` paints 50 on the plate Vault 22's gear door shows (it showed 92) in the game's own stencil figures and swaps the crater's door to a copy on that picture. Its people are predominantly Caucasian, founding families with elite names: the story session drafts the names, never made up here. The first version went into Waikiki 22 Nov 05:25 (nv-rs-pad); the decided one is rehearsed by `D:\FOLab-vault2\vault_cave_into_waikiki.py` (empties that place and lays it again, same key renamed), not seen in 3D or in game. Caves: `docs/waikiki-caves.md` (tunnels on 512, CaveEpic caverns on 1,024: FOLab plans only the first).
 - A door into the mountain (`rockdoor.py`, `tests/test_kocave.py`): the game's CaveExitDoorFrame with CaveDoor01 at its origin a quarter turn round (as six of the game's stand), set into a slope facing down it: a pad levelled in front, land only raised behind (`BANK`), Zion's canyon rocks either side and a crag behind (`ROCKS`), plants on the pad cleared, a path cut from a trail point (cresttrail's tread and mud); `spot` finds a slope for it below a trail facing away, or above one (`up`) facing back. The Vault's back door (windward face north of Ka'au's climb's top) and the cave's mouth.
-- The first Ko'olau cave (`kocave.py`, `tests/test_kocave.py`): `kitplan.filled` with the cave kit, its way out at a `CaveHallAntagonizerEntrance` opening on nothing (where the game hangs its cave load doors), dressed from the game's own caves, walked with everything in. Its mouth outside is on the Wai'alae Nui ridge (the user: "the first cave goes in the Ko'olau ridges"; the ridge is FOLab's pick). What it is and its name are the user's to say; not in Waikiki.
+- The first Ko'olau cave (`kocave.py`, `tests/test_kocave.py`): `kitplan.filled` with the cave kit, its way out at a `CaveHallAntagonizerEntrance` opening on nothing (where the game hangs its cave load doors), dressed from the game's own caves, walked with everything in. Its mouth outside is on the Wai'alae Nui ridge (the user: "the first cave goes in the Ko'olau ridges"; the ridge is FOLab's pick). The user named it Pele's Pipe (22 Nov 2026), a lava tube hideout whoever hid in is long gone: `furnish` lays their old camp furthest in, the game's loot, three mole rats; a cave marker shows once found. No notes (the user: the camp speaks for itself). Not yet in Waikiki: its own step `D:\FOLab-vault2\pele_into_waikiki.py`.
+- The second Ko'olau cave, the Ridge Bunker (`armybunker.py`, `tests/test_armybunker.py`; 26 Nov 2026, "another type of cave"): a pre-war
+  Army bunker on the game's service-tunnel kit (`dungeons\utility`, one level: no stairs there), its rooms named, story `army`
+  given; kitlife's scenes, finds and locks now run for any kit whose plan's story is given (`kitlife._ours`), and `_depth` on one
+  level is distance from the way in. Its terminal (terminals.py text, decided lore only) stands where the game's desk terminal
+  `STAND_IN` was laid, swapped in `ops`. Mouth by rockdoor high on a quiet north-west ridge, found by its step
+  (`bunker_into_waikiki.py`, Workshop's notes). Not yet in Waikiki or seen in game.
+- A sea cave (`seacave.py`, `tests/test_seacave.py`; `docs/waikiki-caves.md`; the user's yes 26 Nov 2026 through the Workshop):
+  two fills of the cave kit, the flooded one at z 0 with the kit's cave mouth fixed at its far end, the game's
+  `CaveHallRamped01` between two `CaveHall1Way02` as kit.seen joins them, the dry one 256 up; the cell's own water
+  (`kocave.wet_cell`) `WADE` over the flooded floor; `shore_cliffs` finds sea cliffs, the mouth by rockdoor at the waterline
+  with a shelf raised under the water. A copied game cave keeps no water of its own (`kocave.dry_cell`: CannibalJohnsonCave's
+  stood at 29,584 over Pele's Pipe). navbuild reads a mod place's own water (`_own_water`). Step `seacave_into_waikiki.py`
+  in the Workshop's notes. Not yet in Waikiki or seen in game.
+- The Pali Tunnels (`tunnelset.py` FOLab's own road tunnel pieces, `tunnelplace.py` the layout, `tests/test_tunnelset.py`):
+  twin bores, cross passages, the end of a tunnel closed by what stands across it (a bulkhead with UtlDoor01, a collapse
+  plug); the portals stand where the street map left the Pali road's gap (its two road ends), rockdoor's notch widened
+  and eased for them; arrivalcheck's fixer run on the tunnel's own doors. Step `tunnel_into_waikiki.py` in the
+  Workshop's notes. Not yet in Waikiki or seen in game.
 - Planner (gap list `docs/folab-interior-planner.md`, after Morrowind Workshop's): `planpic.svg` draws a plan, every level from above; `kitplan.drawing_of` turns a generated plan into the Kit tab's drawing (`/api/kit/drawing`, Draw from the last place; balcony rooms fold into their tall room), `/api/kit/picture` (See the plan). `plan_from_drawing` leaves out a link it can't make and joins an unreached room to the nearest reached one, saying so; a vault is rejected for a hole furnished as well as bare (other kits: bare only, their catwalks are open). `kitdrawings.py`: a drawing checked as Build would plan it without pieces (`/api/kit/drawcheck`), drawings kept by name in `plans/` under FOLab's home; kitroom.js moves and resizes drawn rooms, undo/redo (`krSnap`).
 - MO2 loadouts (`loadout.py`, `web/loadouts.js`, Tools tab, `/api/tools/loadout`): an instance's ModOrganizer.ini, a profile's modlist.txt (highest priority first; `*` unmanaged), plugins.txt and loadorder.txt (a new profile has none: order goes by the files' dates, as the game's). A `Loadout` is the virtual folder worked out from the files (real Data, mods on, overwrite); `server.use_loadout` makes it what `load_game` loads and `GD.view` what files come through. Anything opening a plugin goes through `loadout.plugin_path`, a loose file through `GD.loose_path`, not `data_dir`. `loadout.py` only reads; while one is current `refuse_writes` stops everything that writes to the real game. `mod_needs` refuses a mod whose links name plugins not loaded. A patch is an ordinary new mod made in a loadout: records load from the winner (`recordio.load`, `src`), which `espwrite` makes a master. `mo2write.py` is the one place MO2 changes: Put in MO2 (`put_in_mo2`) makes a mod folder marked `madeByFOLab=true` in meta.ini, adds it to modlist.txt, plugins.txt and loadorder.txt with backups, refuses while MO2 runs (it rewrites the lists when it closes) and never touches a folder it didn't make. Test only on a separate profile. Started from MO2 (`loadout.under_mo2`: usvfs is hooked in; `running_setup` finds the profile by the plugins.txt MO2 shows it): MO2 is locked and running, so Put in MO2 writes only the folder (`switch_on`), and `playtest.launch` may start the game, whose child process gets the virtual folder. `add_to_run_list` adds FOLab beside MO2's Run button. Play here in a loadout (FOLab opened on its own): `server._put_in_setup`/`_put_test_in_setup` put the mod and a `FOLab Test` mod in the profile (`install_mod`'s `may_be_open`: MO2 may be open if the lists need no change), `playtest.launch_through_mo2` runs `ModOrganizer.exe -p profile run -e <title>`; tests replace `playtest._start`. `playtest.floor_near` puts you on a mod's own place's floor, wherever the view was. Started from MO2, Play here, Open in game and Give it to me go in for one run (`server._run_inside`, `mo2write.place_inside`): files written through the virtual Data (new ones land in overwrite, checked; the mod's own FOLab folder written in place; anything real Data or another mod has is never written through), `FOLab Play Here.esp` (not FOLab Test.esp, which real Data may hold), lines added to the profile's plugins.txt and taken out `RELEASE_AFTER` the game starts; files out at Open in game, quit and next start (`clean_inside`, noted in `mo2_inside.json` in FOLab's home; a file changed since stays). Tests swap `mo2write.VIRTUAL`.
 - Mod conflicts (`conflicts.py`, `web/conflicts.js`, under `/api/tools/conflicts/`): a plugin against the active load order, read only. Headers first (`Index`: formid, type, offset, flags, parent, kept sorted in `cache/conflicts`, named by file size and date), then only copies of what it touches. A change is what differs from its base, the last copy among the files it's built on; it's lost if the winner doesn't say the same in that field (`lost_fields`: struct fields by `schema.py`, repeated subrecords as a bag, links through `recdiff.spelled`). NAVI is never a clash (the game merges it). Moves go through `loadorder.save`, only at a click; test with a fake Data and `LOCALAPPDATA`. The script's globals are `MCF`/`mcf*`, since comforts.js has `CF`/`cf*`.
@@ -670,6 +811,15 @@ the model for style, UI and approach. Python, standard library first, code in `a
   if every subrecord fits and encodes back byte for byte), `recordio.py` (a mod's records with links as keys),
   `browse.py` (Browse page data; its index builds in the background, ~20 s). Subrecords no layout reads stay raw in a kept record, in its source file's numbering; the writer re-points their links with `formlinks.py`, which also reads the types not in `schema.TYPES`.
   Everything else raw is hash/geometry blobs (MODT, FGGS, NIFT, KFFZ, DMDT) or compiled script text.
+- Every model of FOLab's whole (the user, 22 Nov 2026: "i never want to see an incomplete shitty half model"; `tests/test_closedmodels.py`):
+  `modelmake.open_edges(desc)` (each part before the shade cut, welded by position: every edge met once each way, so a closed
+  solid or a sheet drawn both ways; parts closing together pass) and `nifmake.open_edges(shapes)` (a built file, open length in
+  units, T-junctions of the shade cut forgiven; `found=` gives the segments). modelmake draws every box face (a None face takes
+  the part's look; bevel as before), cylinder ends whatever 'caps' says (cloth, 'under', excepted), a sheet's edge band facing
+  out and the whole sheet one way up. Fixed outside modelmake too: surfboards, clubs' teeth, hats' bands, farplants' trunks
+  and vines. Footings (`modelsets.footed`, `FOOT_SETS`): buildings, walls, fences carry their floor parts `FOOT_DOWN`+ into
+  the ground, drawn only; the record's bounds keep the piece's own foot. The game's own models with open edges in Waikiki:
+  `docs/waikiki-game-open-models.md` (the user decides what to replace). Made, not yet seen in game.
 
 ## Finding the game
 
@@ -679,6 +829,15 @@ launcher or GOG wrote it was installed. Nowhere: `server.NO_GAME`, and only `web
 the folder, `/api/game/folder`) until the game loads. It used to crash on any PC with Steam off C: (a tester, test 10).
 Test with `gamedata._registry` and `_STEAM_USUAL` replaced (`tests/test_findgame.py`).
 Never read from `steamapps\downloading`: open files there make Steam's install fail with "disk write error".
+- Far versions for what had none (`farmake.py`, `tests/test_farmake.py`; the user, 24 Nov 2026: "all missing things need far off
+  versions so there arent gaps in the exploration experience"): `farmake.missing` lists what a world places big enough to be seen
+  past the loaded cells (`wanted`: `TALL`, or `WIDE` and `LOW`; not `THIN`, not `NOT` words, not plants) with no far version.
+  FOLab's pieces with nothing marked 'far' get `modelsets.auto_far` (their own biggest parts by face area, `AUTO_*` budget, closed,
+  unlike far_of's lean ones); heaps and lava rocks `FAR_HULL` (farmake from the mesh); game models farmake's from their mesh into
+  `meshes\folab\far\<path>_lod.nif` (`far_path`, lodobj `FAR_DIR`), never beside the game's own. farmake's are convex solids
+  (whole, by its own parts, or by quarters: whichever holds least space), faces coloured from the model's own pictures on one
+  shared `PALETTE` (fixed tints, so versions made apart agree). A distant block is one shape, read as the loader's first child,
+  so 65,535 triangles: built things go first, the smallest far plants drop (`D:\FOLab-far\blockbudget_mod.py` counts).
 - The Kilauea's arcade (`arcadeset.py`, `tests/test_arcadeset.py`; the user, 25 Nov 2026: "turn them into arcade and pachinko
   machines"; pictures `docs/kilauea-arcade-*.png`): the casino in FOLabKilaueaWorld was the Tops' slot floor (22
   SlotMachineTableCluster06 banks back to back in pairs 87 apart, 33 singles on their end slots, all statics). FOLab's own
@@ -696,4 +855,39 @@ Never read from `steamapps\downloading`: open files there make Steam's install f
   machine's state (broken `BROKEN` in 100 when first used, fixed at Repair `FIX` with a Scrap Electronics or Tinkerer, rigged
   at `RIG`: a session ahead pays `BONUS`% more until a steward notices, `NOTICE` in 100: court -`CAUGHT`, infamy, fair
   again); message boxes, nothing voiced. A win is a session that ended ahead (the menu shows no win by itself). Step
-  `arcaderepair_into_waikiki.py` in the Workshop's notes; rehearsed, not yet in Waikiki.
+  `arcaderepair_into_waikiki.py` in the Workshop's notes; in Waikiki since 25 Nov 2026 20:43 (build 69b77f9f, nv-rs-newest);
+  not yet seen in game.
+- Birds (`birds.py`, `tests/test_birds.py`; the user, 23 Nov 2026: "parrots or indigenous hawaiian birds using the crows"):
+  the game's one bird is the Raven (NVCrRaven: skeleton creatures\NVRaven, one skinned 345-vertex body, Flies + Walks),
+  and all it can do is perch (mtidle), look round (SpecialIdle_TurnLeft) and fly off once (SpecialIdle_FlyAway, 6.4 s,
+  the flight in the animation); no walk or flying loop, so no nēnē, and hawks overhead would be the vultures effect
+  (FXVulturesNV, cards). 'I'iwi, 'apapane, parakeets: the Raven's record with its body copied beside the skeleton
+  (NIFZ names bodies in that folder), only the picture path changed, pictures painted over the Raven's by body part
+  (`labels`, numpy/PIL: run from the developer's Python). Flocks have a persistent XMarker roost as enable parent,
+  opposite, placed off; a bird near (`FLUSH`) or hit flies off and switches its roost on (the flock gone), the quest
+  FOLabBirdRoosts switches it off again `BACK` days later with the player `AWAY`. Perched at a tree's crown (the
+  Flies flag should hold it; if not it sits under the tree). Not yet seen in game.
+- The pith helmet (`pithhelmet.py`, `tests/test_pithhelmet.py`; picture `docs/waikiki-pith-helmet.png` beside the user's reference
+  `docs/waikiki-pith-helmet-reference.png`; the user, 24 Nov 2026: "maybe adding a pith helmet", worn by nobody, "just an item to
+  find or buy"): hats.py's lathe and frame (six-panel crown, button, puggaree pleats, brim longer front and back with a rolled
+  edge, nickel eyelets, leather strap up over the front with a buckle), skinned to Bip01 Head as the straw hats; three shapes
+  (cloth, leather, metal), every part closed (a part with corners closer than nifmake.open_edges' weld reads open: the button is
+  16 round). `ops`: the ARMO, FOLabPithHelmetFind (none `FIND_NONE` in 100) in the mod's bags and suitcases (`FIND_IN`), the
+  helmet in the trader's chest (`SELL_IN`). Step `pith_into_waikiki.py` in the shared notes; in Waikiki since 24 Nov 2026 (build 053274c5, nv-rs-newest and nv-rs-next); not yet seen in game.
+- Closed copies of the game's open models (`closedswap.py`, `tests/test_closedswap.py`; picture `docs/waikiki-closed-models.png`;
+  the user, 26 Nov 2026: "Replace with closed ones"): every model on `docs/waikiki-game-open-models.md` within `RADIUS` of `START`
+  copied to meshes\folab\closed\<game path> with each open piece (connected through welded edges) drawn from the back too
+  (copied corners, normal/tangent/bitangent turned; strips touched become lists; two-sided stencils front only); collision,
+  nodes, controllers and frame byte for byte the game's. A record copy per base (FOLabClosed<id>, any type: doors keep sounds)
+  and a 'swap'. Step `closed_into_waikiki.py` in the Workshop's notes; rehearsed (342 refs, 45 bases), not yet in Waikiki.
+- Waikiki's own walls (`wallset.py`, `wallswap.py`, `tests/test_wallset.py`; pictures `docs/waikiki-walls-<kind>.png`; the user,
+  26 Nov 2026: "yes to Waikiki's own walls"): the Mojave's courtyard wall (UrbanCourtyardwallStr01, Str02 breached: 715 in
+  Waikiki) and McCarran's long wall (panels, towers, main gate: 188) become FOLab's own, each in the game piece's frame and with
+  its collision box, so a swap is a base. Kinds by `wallswap.Areas`: Huáng land brick and rammed earth, old Waikiki (OLD_R of
+  the historic hotels) coral block, plantation towns (PLANT_R of restyle's plantation pieces) fieldstone, else dry-stacked
+  lava-rock; McCarran's wall mortared basalt (`great_*`). A run's joints are pillars straddling the ends (`run`, `_a`, `_b`,
+  `_ab`): `plan` gives each joint one, to the higher wall, a free end its own, and counts walls swapped by a run before (so
+  kinds can go in apart). `gate` and `step` are builders' pieces. Pictures painted in numpy (DEV_ONLY with wallswap). Junk
+  walls, jersey barriers left. Step `walls_into_waikiki.py` in the Workshop's notes (rehearsed 26 Nov on D:\FOLab-walls: 241
+  cells navmeshed, health no worse, draws down). Not yet in Waikiki or seen in game.
+- Daylight under buildings (`floatfit.py`): every building the mod placed, FOLab's own sets (hotel, restyle, resort, settler, bamboo, coast, huang...) as much as the game's architecture, measured for land under a wall's foot just outside it (catalogue `mid`, else OBND bottom); `fix` raises the land to the foot (never lowers the building), roads' ground and other buildings' feet kept; worldcheck's `floats` check; `py -3 app/floatfit.py --plugin <built.esp>` counts from a built plugin.

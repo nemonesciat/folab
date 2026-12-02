@@ -204,10 +204,14 @@ class Chatterbox:
             raise RuntimeError('Chatterbox stopped: see %s' % self.log.name)
         return json.loads(line)
 
-    def say(self, text, ref, out, exaggeration=CALM['exaggeration'], cfg=CALM['cfg']):
+    def say(self, text, ref, out, exaggeration=CALM['exaggeration'], cfg=CALM['cfg'], seed=None, temperature=None):
         import json
-        self.proc.stdin.write(json.dumps({'text': text, 'ref': ref, 'out': out, 'exaggeration': exaggeration,
-                                          'cfg': cfg}) + '\n')
+        q = {'text': text, 'ref': ref, 'out': out, 'exaggeration': exaggeration, 'cfg': cfg}
+        if seed is not None:
+            q['seed'] = int(seed)
+        if temperature is not None:
+            q['temperature'] = float(temperature)
+        self.proc.stdin.write(json.dumps(q) + '\n')
         self.proc.stdin.flush()
         a = self._answer()
         if 'error' in a:
@@ -368,18 +372,91 @@ def speak_zh(text, voice='zm_yunjian', speed=1.0):
     return audio, [(g2pzh.lip_sound(p), a, b) for p, a, b in timed]
 
 
-def write_line(base, text, voice='am_michael', speed=1.0, pitch=0.0, lively=1.0, engine='kokoro', feeling=None, lang='en'):
+def host_reference(h):
+    """The clip Chatterbox copies a host from: Kokoro reading the host's own `ref_text` in its voice, pitch and pace, kept
+    in modelsefs under FOLab's home."""
+    import hashlib
+    import soundfile
+    import voicefx
+    key = hashlib.sha1(repr(('host', h['voice'], float(h['ref_pitch']), float(h['ref_pace']), h['ref_text'])).encode('utf-8')).hexdigest()[:16]
+    path = os.path.join(home(), 'models', 'refs', key + '.wav')
+    if not os.path.isfile(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        a, _ = speak(h['ref_text'], h['voice'], float(h['ref_pace']), float(h['ref_pitch']), float(h.get('ref_lively', 1.3)))
+        soundfile.write(path, voicefx.master(a, is_female(h['voice'])), RATE)
+    if not h.get('anchor'):
+        return path
+    # a host must be one man in every line (the user, 22 Nov 2026: "the voice should be the same for each broadcast"): copying
+    # Kokoro's clip, each take drifted; Chatterbox reading the same words once, at the host's own settings and seed, makes a
+    # clip in his own voice, and every line copies that.
+    tag = hashlib.sha1(repr((h['exaggeration'], h['cfg'], h.get('seed'), h.get('temperature'))).encode()).hexdigest()[:8]
+    anchor = path[:-4] + '_anchor_%s.wav' % tag
+    if not os.path.isfile(anchor):
+        chatterbox().say(h['ref_text'], path, anchor, float(h['exaggeration']), float(h['cfg']), h.get('seed'), h.get('temperature'))
+    return anchor
+
+
+def tape(audio, timed, semitones):
+    """Played slower (or faster) as a tape: pitch and the throat move together by `semitones`, the length with them."""
+    import numpy as np
+    if not semitones:
+        return audio, timed
+    r = 2 ** (semitones / 12.0)
+    n = int(len(audio) / r)
+    out = np.interp(np.arange(n) * r, np.arange(len(audio)), audio).astype(np.float32)
+    return out, [(p, a / r, b / r) for p, a, b in timed]
+
+
+def speak_host(text, h):
+    """A radio host as the user chose him (radiotalk HOSTS): Chatterbox copying the host's reference at the host's own
+    feeling and pace, then `tape` semitones. (audio, timed sounds)."""
+    import tempfile
+    import g2p
+    import soundfile
+    import voicealign
+    fd, tmp = tempfile.mkstemp(suffix='.wav')
+    os.close(fd)
+    # a take that runs on (Chatterbox didn't stop: 6 of 24 at a low temperature ran to its 47 s limit, 22 Nov 2026) is made
+    # again with the next seed; the longest a line may take is three quarters of a second a word and three more (his slowest real take: 0.56)
+    most = len(text.split()) * 0.75 + 3.0
+    seed = h.get('seed')
+    try:
+        for attempt in range(6):
+            chatterbox().say(text, host_reference(h), tmp, float(h['exaggeration']), float(h['cfg']),
+                             None if seed is None else int(seed) + attempt, h.get('temperature'))
+            audio, _r = soundfile.read(tmp, dtype='float32')
+            if len(audio) / RATE <= most:
+                break
+        else:
+            raise RuntimeError('Chatterbox ran on past the words six times: %r' % text[:60])
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    known, timed = kokoro().create(g2p.phonemes(text), h['voice'], speed=float(h['ref_pace']))
+    timed = merge_marks(voicealign.carry(timed, known, audio))
+    return tape(audio, timed, float(h.get('tape', 0)))
+
+
+def write_line(base, text, voice='am_michael', speed=1.0, pitch=0.0, lively=1.0, engine='kokoro', feeling=None, lang='en', host=None):
     """Writes base + '.ogg' and base + '.lip', sounding as the game's own voices do (voicefx.master); returns seconds
     spoken. engine 'chatterbox' acts it out (feeling: Chatterbox's exaggeration, None for CALM's)."""
     import soundfile
     import voicefx
-    if lang == 'zh':                        # (Mandarin in pinyin: Kokoro's Chinese voices; Chatterbox here speaks English)
+    if host:                                # (a radio host: Chatterbox in the host's manner, then taped, maybe on the air)
+        audio, timed = speak_host(text, host)
+        voice = host['voice']
+    elif lang == 'zh':                      # (Mandarin in pinyin: Kokoro's Chinese voices; Chatterbox here speaks English)
         audio, timed = speak_zh(text, voice, speed)
+        if pitch:                           # (a whole voice higher or lower: the same shift everywhere keeps the tones)
+            audio = voicefx.retune(audio, voicefx.contour(audio, pitch, 1.0))
     elif engine == 'chatterbox':
         audio, timed = speak_chatterbox(text, voice, speed, pitch, lively, exaggeration=feeling)
     else:
         audio, timed = speak(text, voice, speed, pitch, lively)
     audio = voicefx.master(audio, is_female(voice))
+    if host and host.get('on_air'):
+        import radiofx
+        audio = radiofx.air(audio, RATE)
     os.makedirs(os.path.dirname(base), exist_ok=True)
     # (a second at a time: one call with a clip of ~25 s took Python down with it, 22 Nov 2026; 20 s was fine)
     with soundfile.SoundFile(base + '.ogg', 'w', RATE, 1, format='OGG', subtype='VORBIS') as f:

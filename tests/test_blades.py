@@ -1,4 +1,4 @@
-"""blades: the six Chinese and Japanese blades are weapons as the game lays its own out (the hand bone named, a loose body on the weapons'
+"""blades: the Chinese and Japanese blades are weapons as the game lays its own out (the hand bone named, a loose body on the weapons'
 layer, the grip at the origin, the business end along +y, one-handers and two-handers each the game's length), their
 faces turned out, and their records build on the game weapon each is made after."""
 import math
@@ -19,7 +19,8 @@ def check(name, cond, info=''):
     print(('ok  ' if cond else 'FAIL') + ' ' + name + (' (%s)' % (info,) if info and not cond else ''))
 
 
-TWO = {'katana', 'naginata', 'yari'}
+TWO = {'katana', 'naginata', 'yari', 'gunto', 'dadao', 'guandao', 'qiang'}
+KNIFE = {'tanto'}
 for name in blades.BLADES:
     m = blades.build(name)
     n = nif.Nif(m['nif'])
@@ -37,6 +38,8 @@ for name in blades.BLADES:
     b = m['box']
     if name in TWO:
         check(name + ': a two-hander\'s length, grip at the origin', -50 <= b[1] <= -16 and 55 <= b[4] <= 70, b)
+    elif name in KNIFE:
+        check(name + ': a knife\'s length, grip at the origin', -9 <= b[1] <= -5 and 14 <= b[4] <= 22, b)
     else:
         check(name + ': a one-hander\'s length, grip at the origin', -11 <= b[1] <= -3 and 30 <= b[4] <= 44, b)
     # every triangle faces the way its corners' normals do
@@ -54,7 +57,7 @@ for name in blades.BLADES:
     check(name + ': every face turned out', bad == 0, bad)
     check(name + ': its textures go with it', all(s['tex'] in m['files'] and s['normal'] in m['files'] for s in m['shapes']))
 
-check('Huang carry only theirs: the dao and the jian', blades.LISTS['huang'] == ['dao', 'jian'])
+check('Huang carry only theirs: the dao, jian, dadao, guandao and qiang', blades.LISTS['huang'] == ['dao', 'jian', 'dadao', 'guandao', 'qiang'])
 check('the Japanese are loot', blades.LISTS['japanese'] == ['katana', 'wakizashi', 'naginata', 'yari'])
 if '--no-game' not in sys.argv:
     import gamedata

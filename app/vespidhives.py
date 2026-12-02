@@ -666,8 +666,12 @@ def ops(gd, pr, world, where, caves, info, seed=SEED, slug=None):
         out.append({'op': 'add', 'cell': cell, 'base': K['burnt_%s' % kind], 'p': P(0, 0), 's': 1.0,
                     'extra': {'props': {'parent': dict(life, opposite=True)}}})
         # the salvaged door in its mouth
-        dx, dy = world_of(mx, my - 12.0, x, y, rz)
+        # (clear of the paper, and lifted by its own half height: the door's origin is at its middle. Stood at the collision's
+        # front and ground + 2, the cliff hives' doors were inside the paper and every door half under the ground: hivemouth)
+        import hivemouth
+        dx, dy = world_of(mx, min(my - 12.0, hivemouth.door_front(kind)), x, y, rz)
         dz = g.at(dx, dy)
+        dz = None if dz is None else dz + hivemouth.door_lift(gd, door)
         dtag = 'vhd%d' % (i + 1)
         dcell = cell_at(gd, world, dx, dy) or cell          # (a new thing is filed under the cell it stands in: its link must name that one)
         out.append({'op': 'add', 'cell': dcell, 'base': door, 'p': [round(dx, 1), round(dy, 1), round((dz if dz is not None else z) + 2.0, 1), 0.0, 0.0,

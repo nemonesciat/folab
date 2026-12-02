@@ -1,14 +1,14 @@
 """Things in the sea (the user, 21 Nov 2026: "yes, all those please" to wrecks to dive to, loot worth the swim, harder further
 out, and the odd sea creature in deeper water). Only the game's own: its sunken boats, barges and the B-29 it sank in Lake
-Mead, its levelled containers (lootplace's `KINDS`), its lakelurks (the only creature of its own that lives in water).
+Mead, its levelled containers (lootplace's `KINDS`); the mod's own sharklurks keep them.
 
 A wreck site is chosen on the sea's floor by depth under the water (`DEPTHS`: easy, middling, hard), clear of anything
 else in the sea (`CLEAR`: piers, the Missouri, the freighter, the flotilla, the harbours), away from the new game's start,
 the sites `APART` from each other. The wreck lies as the game lays its own in Lake Mead: along the floor's slope with a
 list (`LIST`), bedded into the floor by a share of its height (`BED`), its highest point well under the water (`UNDER`).
 The finds stand on the floor beside it, seated by lootplace's `Seat` (with `wet`: under water will do), their backs to
-the hull. Lakelurks keep the middling and hard wrecks (`KEEPERS`), and a few more wander alone in deep water
-(`DEEP_ONES`), nothing hostile within `worldlife.SAFE` of the start.
+the hull. The island's sharklurks keep the middling and hard wrecks (`KEEPERS`: never a lakelurk), staying by them; none roam alone
+(`DEEP_ONES` 0). Wrecks keep off the boats' places (`KEEP_OFF`, `BOATS`).
 
     ops(gd, pr, world, seed)    (ops, report), nothing applied"""
 import math
@@ -26,8 +26,13 @@ WRECKS = (['Boat02a', 'Boat02b', 'Boat02c', 'Boat02d', 'Boat02e'],
 DEPTHS = ((220.0, 450.0), (880.0, 1060.0), (1060.0, 1350.0))   # (the big hulls stand ~930 tall: Lake Mead's B-29 lies ~1,300 down)
 SITES = (3, 3, 2)
 FINDS = ((['bag', 'food'], 1), (['ammo', 'medicine', 'military'], 2), (['military', 'explosives', 'guns', 'safe'], 3))
-KEEPERS = ([], [('VSpawnTier3LakelurkMed', 2)], [('VSpawnTier3LakelurkMed', 3)])
-DEEP_ONES = 4                   # (lakelurks alone in deep water)
+KEEPERS = ([], [('FOLabSharklurk', 2)], [('FOLabSharklurk', 3)])     # (the island's own: never a lakelurk, the user 26 Nov)
+NOT_KEEPERS = re.compile(r'lakelurk', re.I)
+DEEP_ONES = 0                   # (none alone in deep water: the world at rest, keepers stay by their wrecks)
+KEEP_OFF = {'The Flotilla': 7000.0, 'Koko Marina': 4500.0, 'Ala Wai Boat Harbor': 4500.0, 'Pink Pearl Hotel': 4500.0,
+            'Kahala Reef': 4500.0, 'Wrecked freighter': 4000.0, 'USS Missouri': 4000.0, 'Hanauma Bay': 4000.0}
+BOATS = re.compile(r'^FOLabFerry|^FOLabBoat|^FOLabPirateBoat|ferry|boatstop', re.I)
+BOATS_CLEAR = 4000.0            # (from every boat stop and ferry: the ways the boats come and go)
 DEEP_FROM = 1200.0
 APART = 7000.0                  # (wreck sites from each other)
 CLEAR = 1800.0                  # (nothing else in the sea this near a wreck's middle: plants and rocks apart)
@@ -39,9 +44,15 @@ UNDER = 80.0                    # (its highest point at least this under the wat
 STEEP = 0.3                     # (the floor under it slopes no more than this)
 ROUGH = 140.0                   # (nor strays from a plane by more than this)
 STEP = 1024.0                   # (sites looked for on a grid this fine)
+SOUTH_SHORE = 20000.0           # (y under this: the south shore, Waikiki to Hawai'i Kai)
 
 
-def _key(gd, edid, tags=('STAT', 'CREA', 'LVLC', 'CONT')):
+def _key(gd, edid, tags=('STAT', 'CREA', 'LVLC', 'CONT'), pr=None):
+    if pr is not None:
+        import recordio
+        for k, r in pr.records.items():
+            if r.get('type') in tags and recordio.field(r, 'EDID') == edid:
+                return k
     best = None
     for f, (_i, r) in gd.forms.items():
         if r.tag in tags and gd.edid(f) == edid and (best is None or f >> 24 < best >> 24):
@@ -198,11 +209,35 @@ class Sea:
             yield (None, None, corners, z0, z1)
 
 
+def _kept_off(gd, pr, world):
+    """[(x, y, how far)]: the boats' places (harbours, the Flotilla, every ferry and boat stop) wrecks keep off."""
+    import settleup
+    out = []
+    marks = lootplace._markers(gd, pr, world)
+    for name, r in KEEP_OFF.items():
+        if name in marks:
+            out.append((marks[name][0], marks[name][1], r))
+    seen = {}
+    for c in gd.grid(world).values():
+        for rk, r in (pr.cells.get(gd.key(c)) or {}).get('refs', {}).items():
+            b = r.get('base')
+            if not b or not r.get('p') or r.get('removed'):
+                continue
+            if b not in seen:
+                seen[b] = bool(BOATS.search(settleup._edid(gd, pr, b) or ''))
+            if seen[b]:
+                out.append((r['p'][0], r['p'][1], BOATS_CLEAR))
+    return out
+
+
 def ops(gd, pr, world, seed=5):
     S = Sea(gd, pr, world, seed)
     sea = S.sea_cells()
     near = {(a + dx, b + dy) for a, b in sea for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
     cands = S.candidates(_things(gd, pr, world, near), sea)
+    off = _kept_off(gd, pr, world)
+    cands = tuple([(x, y) for x, y in band if not any(math.hypot(x - a, y - b) < r for a, b, r in off)] for band in cands)
+    S.report['kept off'] = len(off)
     S.report['sea cells'] = len(sea)
     P = lootplace.Plan(gd, pr, world, seed)
     seat = lootplace.Seat(gd, pr, world)
@@ -214,6 +249,8 @@ def ops(gd, pr, world, seed=5):
     for band in (2, 1, 0):
         pool = cands[band][:]
         S.rng.shuffle(pool)
+        if band < 2:                     # (the shallow and middling ones first along the south shore, where the player starts)
+            pool.sort(key=lambda q: q[1] > SOUTH_SHORE)
         got = 0
         for x, y in pool:
             if got >= SITES[band]:
@@ -282,7 +319,10 @@ def ops(gd, pr, world, seed=5):
             # who keeps it
             kept = 0
             for edid, count in KEEPERS[band]:
-                ckey = _key(gd, edid, ('CREA', 'LVLC'))
+                ckey = _key(gd, edid, ('CREA', 'LVLC'), pr)
+                if ckey is None or NOT_KEEPERS.search(edid):
+                    S.report['no keeper record'] = edid
+                    continue
                 for _c in range(count):
                     for _t in range(8):
                         a = S.rng.uniform(0, math.tau)
@@ -307,7 +347,7 @@ def ops(gd, pr, world, seed=5):
         if d is not None and d > DEEP_FROM and math.hypot(x - S.start[0], y - S.start[1]) > worldlife.SAFE:
             pool.append((x, y, z))
     S.rng.shuffle(pool)
-    ckey = _key(gd, 'VSpawnTier3LakelurkMed', ('CREA', 'LVLC'))
+    ckey = _key(gd, KEEPERS[2][0][0], ('CREA', 'LVLC'), pr)
     alone = []
     for x, y, z in pool:
         if len(alone) >= DEEP_ONES:
